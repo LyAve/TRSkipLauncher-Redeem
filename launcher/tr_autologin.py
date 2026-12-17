@@ -411,8 +411,12 @@ def send_vk(vk, hold=0.03, gap=0.02):
         time.sleep(gap)
 
 
-def send_text(text, char_delay=0.035):
-    """用 Unicode 事件逐字輸入字串（帳號/密碼），字與字之間留間隔避免漏字。"""
+def send_text(text, char_delay=0.035, unit_delay=0.008):
+    """用 Unicode 事件逐字輸入字串（帳號/密碼）。
+
+    預設在字元之間留小間隔（避免自繪輸入框漏接）；首次「兩欄必定空白」
+    的快速輸入會傳 char_delay=0、unit_delay=0，回到第一版的即時輸入速度。
+    """
     for ch in str(text):
         cp = ord(ch)
         if cp > 0xFFFF:
@@ -428,8 +432,10 @@ def send_text(text, char_delay=0.035):
                 inp.u.ki.wScan = unit
                 inp.u.ki.dwFlags = flags
                 u.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
-            time.sleep(0.008)
-        time.sleep(char_delay)
+            if unit_delay:
+                time.sleep(unit_delay)
+        if char_delay:
+            time.sleep(char_delay)
 
 
 def clear_field(erase_count=40):
@@ -955,6 +961,35 @@ def _type_credentials(rect, acc, pwd):
     return True
 
 
+def _type_credentials_fast(rect, acc, pwd):
+    """首次登入（遊戲剛打開、帳號與密碼兩欄必定是空的）的快速輸入。
+
+    不清空、不逐欄截圖驗證：直接點帳號框→輸入→點密碼框→輸入，按鍵與
+    逐字都不留間隔（等於自動登入第一版的速度）。輸入完只截一張圖確認
+    兩欄都有字就回傳 True（由呼叫端送 Enter）；沒確認到就回傳 False，
+    由呼叫端改走標準「雙清」流程重輸，不會在欄位沒字的情況下盲送 Enter。
+    """
+    img = grab_rect(rect)
+    acc_rect, pwd_rect = locate_fields(img)
+    if not acc_rect or not pwd_rect:
+        out("  [提示] 找不到帳號/密碼輸入框，首次快速輸入改用標準流程。")
+        return False
+    _click_field_center(rect, acc_rect)
+    send_text(acc, char_delay=0.0, unit_delay=0.0)
+    _click_field_center(rect, pwd_rect)
+    send_text(pwd, char_delay=0.0, unit_delay=0.0)
+    time.sleep(0.22)
+    img2 = grab_rect(rect)
+    px_acc = field_text_px(img2, field=acc_rect)
+    px_pwd = field_text_px(img2, field=pwd_rect)
+    if px_acc >= ACC_TEXT_PX_MIN and px_pwd >= PWD_TEXT_PX_MIN:
+        out("  [輸入] 首次空白框快速輸入完成（帳號 %d px／密碼 %d px）" % (px_acc, px_pwd))
+        return True
+    out("  [提示] 快速輸入後欄位似未填好（帳號 %d px／密碼 %d px），改用標準「雙清」流程重輸。"
+        % (px_acc, px_pwd))
+    return False
+
+
 # ---------------------------------------------------------------
 # 自動登入狀態機
 # ---------------------------------------------------------------
@@ -1030,6 +1065,7 @@ def do_auto_login(acc, pwd, name=""):
 
     retry = 0
     fail_streak = 0
+    fresh = True   # 本次自動登入的第一次輸入（遊戲剛開、兩欄必空）走快速流程
     t_start = time.time()
     while retry < MAX_RETRY and time.time() - t_start < 300:
         retry += 1
@@ -1065,6 +1101,7 @@ def do_auto_login(acc, pwd, name=""):
                 out("")
                 _wait_user()
                 return False
+            fresh = False
             if not _type_credentials(rect, acc, pwd):
                 return False
             send_vk(VK_RETURN)
@@ -1083,8 +1120,13 @@ def do_auto_login(acc, pwd, name=""):
                     out("  [處理] 找不到輸入框，可能是未辨識的彈窗，按 Enter 嘗試關閉。")
                     send_vk(VK_RETURN)
                     time.sleep(0.6)
-            if not _type_credentials(rect, acc, pwd):
-                return False
+            typed = False
+            if fresh:
+                fresh = False
+                typed = _type_credentials_fast(rect, acc, pwd)
+            if not typed:
+                if not _type_credentials(rect, acc, pwd):
+                    return False
             send_vk(VK_RETURN)
             out("  [送出] 已輸入帳密並按 Enter，%d 秒後判定…" % LOGIN_CHECK_SEC)
             time.sleep(LOGIN_CHECK_SEC)

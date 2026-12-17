@@ -54,7 +54,7 @@ TRSkipLauncher-Redeem/
 - **Big5 解码**：系统的「非 Unicode 程序语言」是简体（CP936）时，通过内附的 Locale Remulator（`lr/`）把被启动的游戏进程树模拟成香港繁体（CP950／LCID 3076），游戏内繁体文字正常显示、不再乱码；系统本身已是 CP950 或 `config.json` 设 `"locale_hook": false` 时自动跳过。若工具所在路径含非 ASCII 字符，会自动把 `lr/` 暂存到纯英文临时目录再注入（规避 LR 的 ANSI 路径乱码问题）。
 - **反作弊残留清理**：启动前清理上次游戏结束后残留的反作弊进程（`*.xem`、`xldr_*`、`xm.exe`、`treac.exe` 等），仅在主程序未运行时动作。
 - **开服检测**（选单 [7] / `check`）：以官网公告的「更新预告维护时段」＋「完成维护公告」为准，端口探测作为前置条件（端口不通＝一定未开）。
-- **账号管理与自动登录**（选单 [8] / `accounts`）：多组账号增删改；选定账号后自动等待登录画面、填入账号密码并登录。
+- **账号管理与自动登录**（选单 [8] / `accounts`）：多组账号增删改；选定账号后自动等待登录画面、填入账号密码并登录。游戏刚打开时两栏必定空白：首次输入不清空，直接按第一版速度填入（按键与逐字不留间隔），输完截一张图确认两栏有字才按 Enter；若登录失败（或首次输入没确认到字）才进入「双清」标准流程（End/Home→Backspace/Delete 清空＋像素确认全空，较慢按键间隔，两栏确认有字才送 Enter）。
 
 ### 启动器配置与使用方法
 
@@ -191,7 +191,7 @@ TRSkipLauncher-Redeem/
 - **Big5 decoding**: on Simplified-Chinese (CP936) Windows, the bundled Locale Remulator (`lr/`) emulates a Hong Kong Traditional Chinese (CP950 / LCID 3076) code page for the launched game process tree, so Big5 text renders correctly. Automatically skipped when the system ACP is already 950 or `"locale_hook": false`. If the tool path contains non-ASCII characters, `lr/` is copied to an ASCII-only temp folder first (works around LR's ANSI-path mojibake).
 - **Anti-cheat residue cleanup**: cleans leftover XignCode processes (`*.xem`, `xldr_*`, `xm.exe`, `treac.exe`, ...) from the previous session before launching, only while the game itself is not running.
 - **Server-open check** (menu [7] / `check`): decides whether the game server is open based on the official maintenance-window & "maintenance completed" notices, with TCP probing as a precondition (port closed ⇒ definitely not open).
-- **Account manager & auto-login** (menu [8] / `accounts`): stores multiple accounts, waits for the login screen, fills credentials and logs in.
+- **Account manager & auto-login** (menu [8] / `accounts`): stores multiple accounts, waits for the login screen, fills credentials and logs in. When the game has just opened both fields are guaranteed empty: the first attempt skips clearing and types at the original (v1.3) speed — no hold/gap on keys, no per-char delay — then takes one screenshot to confirm both fields have text before pressing Enter. If login fails (or the fast attempt could not confirm both fields), it switches to the standard double-clear flow: click each field, clear with End/Home→Backspace/Delete and verify by pixels that it is empty, type again with slower key gaps, and press Enter only after both fields are confirmed non-empty.
 
 ### Configuration & usage — TRSkipLauncher
 
