@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LRConfig>
+  <Profiles Type="exe">
+    <Profile Name="Run in Japanese (Admin)" Guid="21866b14-c524-43ab-af0c-bd95a9bd9437">
+      <Location>ja-JP</Location>
+      <CodePage>932</CodePage>
+      <LCID>1041</LCID>
+      <TimeZone>Tokyo Standard Time</TimeZone>
+      <Bias>540</Bias>
+      <RunAsAdmin>true</RunAsAdmin>
+      <HookIME>true</HookIME>
+      <HookLCID>true</HookLCID>
+    </Profile>
+    <Profile Name="Run in Korean (Admin)" Guid="26dc17be-349d-4bbc-b984-3ca48e52244d">
+      <Location>ko-KR</Location>
+      <CodePage>949</CodePage>
+      <LCID>1042</LCID>
+      <TimeZone>Korea Standard Time</TimeZone>
+      <Bias>540</Bias>
+      <RunAsAdmin>true</RunAsAdmin>
+      <HookIME>true</HookIME>
+      <HookLCID>true</HookLCID>
+    </Profile>
+    <Profile Name="Run in HK (Admin)" Guid="464cbe2a-d6ab-4217-8a23-86920ae19fac">
+      <Location>zh-HK</Location>
+      <CodePage>950</CodePage>
+      <LCID>3076</LCID>
+      <TimeZone>China Standard Time</TimeZone>
+      <Bias>480</Bias>
+      <RunAsAdmin>true</RunAsAdmin>
+      <HookIME>false</HookIME>
+      <HookLCID>false</HookLCID>
+    </Profile>
+  </Profiles>
+</LRConfig>

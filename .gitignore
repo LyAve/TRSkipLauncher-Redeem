@@ -1,0 +1,16 @@
+# local runtime / user data
+__pycache__/
+*.pyc
+config.json
+accounts.json
+_launch_backup/
+
+# node / electron
+node_modules/
+dist/
+out/
+*.asar
+
+# build artefacts
+*.zip
+*.log

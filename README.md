@@ -1,0 +1,280 @@
+# TRSkipLauncher-Redeem
+
+**《跑 Online (HK)》跳过更新启动器 + 序号兑换工具**
+*Tales Runner (HK) update-skip launcher + serial-code redeem tool*
+
+[简体中文](#zh) ｜ [English](#en)
+
+<a id="zh"></a>
+
+## 简体中文
+
+### 项目介绍
+
+本仓库收录两个用于《跑 Online (HK)》（Tales Runner HK）的 Windows 桌面工具，放在同一个仓库维护：
+
+| 子项目 | 目录 | 说明 |
+|---|---|---|
+| **TRSkipLauncher** | `launcher/` | 跳过官方启动器漫长的更新检查、直接进入游戏的启动器；含账号管理与自动登录、开服检测、Big5 解码。 |
+| **TR 序号兑换** | `redeem/` | 独立窗口的序号兑换工具（Electron）：多账号预存、自动填入账号密码与序号、Cloudflare 人机验证由本人点击后自动提交、支持批量兑换。 |
+
+两个工具均为绿色免安装（可携版），只在本机运行，不上传任何数据。
+
+### 仓库结构
+
+```
+TRSkipLauncher-Redeem/
+├── README.md
+├── launcher/                   TRSkipLauncher 源码与随附元件
+│   ├── tr_launch.py            主程序（选单 / 跳过更新 / 还原 / 开服检测）
+│   ├── tr_autologin.py         账号管理与自动登录模块
+│   ├── 启动.bat / Launch.bat    入口
+│   ├── 設定遊戲目錄.bat / 還原設定.bat / Launch.ps1
+│   ├── 使用說明.txt / 更新日志.txt
+│   ├── config.example.json     配置示例
+│   └── lr/                     Locale Remulator 元件（Big5 解码，LGPL-3.0）
+└── redeem/
+    ├── 使用說明.txt
+    └── source/                 序号兑换 Electron 源码
+        ├── main.js / preload.js / renderer.html
+        ├── package.json / package-lock.json / icon.ico
+        └── _download_electron.js
+```
+
+> 说明：`launcher/runtime/`（便携 Python 3.13 + NumPy，约 79 MB）与编译好的可携包（`TRSkipLauncher.zip`、`TRRedeem.exe` 绿色目录）未提交到本仓库。
+> 用源码运行 `launcher/` 需要 Python 3.11+ 与 `numpy`（`pip install --target runtime numpy` 可生成与可携包相同的 `runtime/` 目录）。
+> `redeem/source/node_modules/` 同样未提交，执行 `npm install` 即可。
+
+### 启动器（launcher/）功能说明
+
+- **跳过更新**：临时把 `patch.xml`、`patch.st` 中的更新服务器地址改为 `127.0.0.1`，让官方启动器走自带的「更新程式失敗（要繼續進行遊戲嗎?）→ 是」分支；只改文字配置，不改任何 exe / dll，反作弊照常启动。
+- **自动确认**：自动按 Enter 确认启动器的「更新程式失敗」弹窗；自动排除主窗口，不会把按键次数浪费在主窗口上。
+- **自动还原**：最慢 N 秒（默认 12 秒，可调 3–600）后自动还原那两个配置文件；检测到游戏启动或按任意键时提前还原。
+- **免 302 快速跳过**：当 `127.0.0.1:80` 没有程序监听（例如没开 302 等本地代理）时，工具会临时在该端口起一个迷你假更新应答（任何请求回 `HTTP 404` + `Content-Length: 0`），启动器约 1 秒便判失败——不必等 Windows 的 TCP 连接超时（约 18–20 秒）；若 302 正在监听，则直接沿用它的应答，不冲突。
+- **Big5 解码**：系统的「非 Unicode 程序语言」是简体（CP936）时，通过内附的 Locale Remulator（`lr/`）把被启动的游戏进程树模拟成香港繁体（CP950／LCID 3076），游戏内繁体文字正常显示、不再乱码；系统本身已是 CP950 或 `config.json` 设 `"locale_hook": false` 时自动跳过。若工具所在路径含非 ASCII 字符，会自动把 `lr/` 暂存到纯英文临时目录再注入（规避 LR 的 ANSI 路径乱码问题）。
+- **反作弊残留清理**：启动前清理上次游戏结束后残留的反作弊进程（`*.xem`、`xldr_*`、`xm.exe`、`treac.exe` 等），仅在主程序未运行时动作。
+- **开服检测**（选单 [7] / `check`）：以官网公告的「更新预告维护时段」＋「完成维护公告」为准，端口探测作为前置条件（端口不通＝一定未开）。
+- **账号管理与自动登录**（选单 [8] / `accounts`）：多组账号增删改；选定账号后自动等待登录画面、填入账号密码并登录。
+
+### 启动器配置与使用方法
+
+**环境**：Windows 10 / 11 x64。可携包已内含 Python 运行时；从源码运行需 Python 3.11+ 与 numpy。
+
+**首次使用**
+
+1. 把可携包解压到任意**纯英文路径**（中文路径虽会自动处理 `lr/`，仍建议英文路径）。
+2. 双击 `啟動.bat` 或 `Launch.bat` 打开选单。
+3. 首次会要求指定游戏安装目录（内含 `talesrunner.exe`、`patch.xml`、`patch.st`），之后记在 `config.json`。
+4. 选单按 `[1]` 即「跳過更新並啟動」。
+
+**选单项目**：`[1]` 跳过更新并启动　`[2]` 查看状态　`[3]` 立即还原设置　`[4]` 变更游戏目录　`[5]` 使用说明　`[6]` 调整自动还原秒数　`[7]` 检测是否已开服　`[8]` 账号管理　`[0]` 离开
+
+**命令行**
+
+```
+runtime\python.exe tr_launch.py menu
+runtime\python.exe tr_launch.py skip [秒数]
+runtime\python.exe tr_launch.py status | restore | check | accounts
+runtime\python.exe tr_launch.py set-path <游戏目录>
+```
+
+**config.json**（与 `tr_launch.py` 同目录，UTF-8；首次运行自动产生，示例见 `launcher/config.example.json`）
+
+| 键 | 说明 | 默认 |
+|---|---|---|
+| `game_dir` | 游戏安装目录 | 首次运行时选择 |
+| `restore_delay` | 自动还原秒数（3–600） | `12` |
+| `locale_hook` | 是否启用 LR Big5 解码钩子 | `true` |
+| `game_server_ip` / `game_server_ips` | 开服检测指定 IP（不填则动态 DNS ＋ 内建候选 IP） | — |
+| `game_server_ports` | 开服检测的端口 | `[9000, 9153]` |
+| `accounts_path` | accounts.json 位置（一般不用改） | `%APPDATA%\TRSkipLauncher\accounts.json` |
+
+**注意事项**
+
+- 只改写 `patch.xml` 与 `patch.st` 并先备份到 `<游戏目录>\_launch_backup\`；中途异常可双击 `還原設定.bat` 手动还原。
+- 账号密码以明文存于 `%APPDATA%\TRSkipLauncher\accounts.json`（独立于程序目录），请勿外传该文件。
+- 使用本工具可能违反游戏官方条款，风险自负。
+
+### 序号兑换（redeem/）功能说明
+
+- **独立窗口**（Electron）：左侧多账号面板，右侧嵌入官方兑换页（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
+- **账号管理**：输入名称＋账号＋密码 → 按「儲存」＝ 新增；同名即修改；下拉可切换、可删除。
+- **自动填入**：在官方页内自动填入账号、密码与本次序号（字段 `account` / `passward` / `code`；`passward` 为官网原文拼写）。
+- **验证通过自动提交**：监控 Cloudflare Turnstile 的 `cf-turnstile-response`，验证 token 出现后自动送出表单。
+- **批量兑换**：把一个序号依次套用到所有已存账号，逐账号填表、读回结果并汇总；可随时中止。
+- **数据位置**：账号存 `%APPDATA%\tr-redeem\tr_accounts.json`，与程序目录分开，更新／移动程序不会丢失。
+
+### 序号兑换流程与注意事项
+
+**兑换流程**
+
+1. 双击 `Launch.bat`（或 `TRRedeem.exe`）开启程序。
+2. 左侧输入名称／账号／密码 → 按「儲存」建好账号（可建多个）。
+3. 右侧载入官方兑换页；在「本次序號」输入序号（例如 `WAQ28R`）。
+4. 按「▶ 開始兌換全部帳號」。
+5. 右侧出现 Cloudflare 验证 → **由你本人点「我不是機器人」**。
+6. 验证通过 → 程序自动提交表单 → 读回结果 → 自动换下一个账号。
+7. 完成后下方显示每个账号的结果汇总；中途可按「■ 停止批次」。
+
+**注意事项**
+
+- Cloudflare Turnstile 必须真人点击；程序不绕过、不破解人机验证（无有效 token 的请求会被挡回，如 `result=22`）。
+- 账号密码明文存本机 JSON；勿在公用电脑使用，也不要上传或分享该文件。
+- 大量／异常兑换可能违反官网条款，后果自负。
+- 若官网页面结构或字段名变了，自动填入可能失效，需对照页面更新 `redeem/source/main.js`。
+- 源码构建：`cd redeem/source && npm install && npm start`（开发运行）；打包可用 `electron-builder` 或照 `使用說明.txt` 的说明用 `asar` 打成绿色版。
+
+### 第三方元件：LR 解码仓库引用与归属
+
+本仓库 `launcher/lr/` 随附第三方元件 **Locale Remulator**（简称 LR），用于上述 Big5 解码：
+
+- **仓库地址**：https://github.com/InWILL/Locale_Remulator
+- **作者 / 归属**：InWILL 及 Locale Remulator 项目的贡献者（著作权归原作者所有）
+- **许可**：GNU Lesser General Public License v3.0（LGPL-3.0），完整条款见 `launcher/lr/LICENSE`
+- **用途**：以 Detours 注入目标进程，把其 ANSI 代码页与地区设定模拟为 CP950／LCID 3076（香港繁体），使 Big5 编码的《跑 Online (HK)》在简体或其他非繁体 Windows 上正确显示文字。本工具只使用其「Run in HK (Admin)」profile（GUID `464cbe2a-d6ab-4217-8a23-86920ae19fac`）。
+- **本仓库对其的改动**：仅把 `lr/LRConfig.xml` 内 HK profile 的 `HookIME`、`HookLCID` 由 `true` 改为 `false`；其余二进制文件原样附带，未修改、未重新编译（详见 `launcher/lr/README.md`）。
+- **说明**：如果你的 LR 解码元件实际来自其他仓库／分支，请把上面的地址替换为实际来源（占位：`<LR_REPO_URL>`），并保留原作者归属说明。
+
+另：`redeem/` 基于 Electron（MIT 许可）构建；启动器开服检测会读取官网公告页。
+
+### 许可与致谢
+
+- 本仓库内的两个工具为个人自用脚本，按现状（AS IS）提供、不附带任何担保；使用造成的一切后果（含账号风险）由使用者自负。
+- 感谢 Locale Remulator 的作者 InWILL 开源分享。
+
+<a id="en"></a>
+
+## English
+
+### Overview
+
+This repository holds two Windows desktop helpers for **Tales Runner (HK)**, maintained together:
+
+| Project | Folder | Description |
+|---|---|---|
+| **TRSkipLauncher** | `launcher/` | Portable launcher that skips the official launcher's slow update check and starts the game directly, plus account manager / auto-login, server-status check and Big5 decoding. |
+| **TR Serial Redeem** | `redeem/` | Standalone Electron window for redeeming serial codes: multi-account vault, auto-fills account/password/code, waits for the human to solve Cloudflare Turnstile then submits automatically, supports batch redemption. |
+
+Both are portable (no installation), run locally only and upload nothing.
+
+### Repository layout
+
+```
+TRSkipLauncher-Redeem/
+├── README.md
+├── launcher/                   TRSkipLauncher source + bundled components
+│   ├── tr_launch.py            main program (menu / skip / restore / server check)
+│   ├── tr_autologin.py         account manager and auto-login module
+│   ├── 启动.bat / Launch.bat    entry points
+│   ├── 設定遊戲目錄.bat / 還原設定.bat / Launch.ps1
+│   ├── 使用說明.txt / 更新日志.txt
+│   ├── config.example.json     sample configuration
+│   └── lr/                     Locale Remulator binaries (Big5 decoding, LGPL-3.0)
+└── redeem/
+    ├── 使用說明.txt
+    └── source/                 serial-redeem Electron source
+        ├── main.js / preload.js / renderer.html
+        ├── package.json / package-lock.json / icon.ico
+        └── _download_electron.js
+```
+
+> Note: `launcher/runtime/` (portable Python 3.13 + NumPy, ~79 MB) and the prebuilt portable packages (`TRSkipLauncher.zip`, the `TRRedeem.exe` portable folder) are not committed.
+> Running `launcher/` from source requires Python 3.11+ with `numpy` (`pip install --target runtime numpy` recreates the same `runtime/` layout as the portable package).
+> `redeem/source/node_modules/` is not committed either — run `npm install`.
+
+### Features — TRSkipLauncher
+
+- **Skip update**: temporarily rewrites the update host in `patch.xml` / `patch.st` to `127.0.0.1`, so the official launcher falls into its built-in "update failed → continue to play? → Yes" branch. Only text configs are touched; no exe/dll is modified and anti-cheat starts normally.
+- **Auto-confirm**: presses Enter on the launcher's "update failed" dialogs; the main window is excluded so presses are not wasted.
+- **Auto-restore**: restores the two config files after at most N seconds (default 12 s, adjustable 3–600), or earlier once the game starts / any key is pressed.
+- **Fast skip without 302**: when nothing is listening on `127.0.0.1:80` (e.g. the 302 helper is not running), the tool temporarily spins up a tiny fake update responder there (any request gets `HTTP 404` + `Content-Length: 0`), so the launcher fails in about 1 second instead of waiting for the ~18–20 s Windows TCP connect timeout. If something (e.g. 302) is already listening, it is reused as-is.
+- **Big5 decoding**: on Simplified-Chinese (CP936) Windows, the bundled Locale Remulator (`lr/`) emulates a Hong Kong Traditional Chinese (CP950 / LCID 3076) code page for the launched game process tree, so Big5 text renders correctly. Automatically skipped when the system ACP is already 950 or `"locale_hook": false`. If the tool path contains non-ASCII characters, `lr/` is copied to an ASCII-only temp folder first (works around LR's ANSI-path mojibake).
+- **Anti-cheat residue cleanup**: cleans leftover XignCode processes (`*.xem`, `xldr_*`, `xm.exe`, `treac.exe`, ...) from the previous session before launching, only while the game itself is not running.
+- **Server-open check** (menu [7] / `check`): decides whether the game server is open based on the official maintenance-window & "maintenance completed" notices, with TCP probing as a precondition (port closed ⇒ definitely not open).
+- **Account manager & auto-login** (menu [8] / `accounts`): stores multiple accounts, waits for the login screen, fills credentials and logs in.
+
+### Configuration & usage — TRSkipLauncher
+
+**Requirements**: Windows 10 / 11 x64. The portable package bundles Python; running from source needs Python 3.11+ with numpy.
+
+**Getting started**
+
+1. Extract the portable package to an **ASCII-only path** (non-ASCII paths are handled for `lr/` automatically, but ASCII is still recommended).
+2. Run `啟動.bat` or `Launch.bat` to open the menu.
+3. On first use you will be asked for the game folder (must contain `talesrunner.exe`, `patch.xml`, `patch.st`); it is stored in `config.json`.
+4. Choose menu `[1]` to skip updates and start.
+
+**Menu**: `[1]` skip & start　`[2]` status　`[3]` restore now　`[4]` change game folder　`[5]` help　`[6]` restore delay　`[7]` server check　`[8]` accounts　`[0]` exit
+
+**Command line**
+
+```
+runtime\python.exe tr_launch.py menu
+runtime\python.exe tr_launch.py skip [seconds]
+runtime\python.exe tr_launch.py status | restore | check | accounts
+runtime\python.exe tr_launch.py set-path <game dir>
+```
+
+**config.json** (next to `tr_launch.py`, UTF-8; created on first run; see `launcher/config.example.json`)
+
+| Key | Meaning | Default |
+|---|---|---|
+| `game_dir` | Game installation folder | chosen on first run |
+| `restore_delay` | Seconds before auto-restore (3–600) | `12` |
+| `locale_hook` | Enable the LR Big5 decoding hook | `true` |
+| `game_server_ip` / `game_server_ips` | Explicit IP(s) for the server check (otherwise DNS + built-in candidates) | — |
+| `game_server_ports` | Ports for the server check | `[9000, 9153]` |
+| `accounts_path` | Location of accounts.json (usually leave alone) | `%APPDATA%\TRSkipLauncher\accounts.json` |
+
+**Caveats**
+
+- Only `patch.xml` and `patch.st` are rewritten (backed up to `<game_dir>\_launch_backup\` first); if interrupted, run `還原設定.bat` to restore manually.
+- Credentials are stored in plain text in `%APPDATA%\TRSkipLauncher\accounts.json` (separate from the app folder) — keep that file private.
+- Using this tool may violate the game's terms of service; use at your own risk.
+
+### Serial redemption (redeem/) — features
+
+- **Standalone window** (Electron): account panel on the left, embedded official redemption page on the right (`https://trevent.funtown.com.hk/serial/app/serial_code.php`).
+- **Account vault**: enter name + account + password → "儲存" adds a new account (same name overwrites); dropdown to select, delete as needed.
+- **Auto-fill**: injects account, password and the serial code into the page (fields `account` / `passward` / `code`; `passward` is the official site's own spelling).
+- **Auto-submit after verification**: watches Cloudflare Turnstile's `cf-turnstile-response`; once the human solves it and the token appears, the form is submitted automatically.
+- **Batch**: applies one code to every stored account in turn, reads each result back and shows a summary; can be stopped at any time.
+- **Data location**: accounts live in `%APPDATA%\tr-redeem\tr_accounts.json`, separate from the app folder.
+
+### Serial redemption flow & notes
+
+**Flow**
+
+1. Launch with `Launch.bat` (or `TRRedeem.exe`).
+2. Create one or more accounts in the left panel ("儲存").
+3. Enter the serial code under "本次序號".
+4. Click "▶ 開始兌換全部帳號".
+5. When Cloudflare Turnstile appears on the right, **click "I'm not a robot" yourself**.
+6. The app then submits automatically, reads the result and moves to the next account.
+7. Review the per-account summary at the bottom; "■ 停止批次" stops midway.
+
+**Notes**
+
+- Cloudflare Turnstile must be solved by a human; the tool neither bypasses nor automates the captcha (requests without a valid token are rejected, e.g. `result=22`).
+- Credentials are stored in plain-text JSON locally — do not use on shared PCs and never upload or share that file.
+- Heavy/abnormal redemption may violate the official terms; use at your own risk.
+- If the site changes its page structure or field names, auto-fill may break — update `redeem/source/main.js` accordingly.
+- Building from source: `cd redeem/source && npm install && npm start` (dev run); package with `electron-builder`, or pack it into a portable folder with `asar` as described in `使用說明.txt`.
+
+### Third-party notice — Locale Remulator (LR) reference & attribution
+
+`launcher/lr/` bundles the third-party **Locale Remulator** (LR) project for the Big5 decoding described above:
+
+- **Repository URL**: https://github.com/InWILL/Locale_Remulator
+- **Author / ownership**: InWILL and the Locale Remulator contributors (copyright belongs to the original authors)
+- **License**: GNU Lesser General Public License v3.0 (LGPL-3.0); full text in `launcher/lr/LICENSE`
+- **Purpose**: uses Detours to inject into the target process and emulate its ANSI code page and locale as CP950 / LCID 3076 (Hong Kong Traditional Chinese), so Big5-encoded *Tales Runner (HK)* text renders correctly on Simplified Chinese Windows. Only its "Run in HK (Admin)" profile is used (GUID `464cbe2a-d6ab-4217-8a23-86920ae19fac`).
+- **Our changes**: only `HookIME` and `HookLCID` in the HK profile of `lr/LRConfig.xml` are set to `false`; all binaries are redistributed unmodified and not recompiled (see `launcher/lr/README.md`).
+- **Note**: if your LR binaries actually come from another repository/fork, replace the URL above with the real source (placeholder: `<LR_REPO_URL>`) and keep the original attribution.
+
+Also: `redeem/` is built on Electron (MIT). The launcher's server check fetches the official notice pages.
+
+### License & acknowledgements
+
+- The two tools in this repository are personal-use scripts provided **as is**, without warranty of any kind; you are responsible for your own use (including account risks).
+- Many thanks to InWILL for open-sourcing Locale Remulator.

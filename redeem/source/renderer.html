@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- @//author/ 落羽<vae.ave7@gmail.com> -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>TR 序號兌換</title>
+<style>
+  body { margin:0; font:13px "Microsoft JhengHei", sans-serif; background:#f5f5f5; color:#222; }
+  .panel { width:310px; height:100vh; box-sizing:border-box; padding:14px; background:#fff; border-right:2px solid #ccc; overflow-y:auto; }
+  h2 { font-size:15px; margin:0 0 12px; color:#1a3a6b; }
+  label { display:block; margin:8px 0 3px; font-size:12px; color:#555; }
+  input, select { width:100%; box-sizing:border-box; padding:5px; font-size:13px; border:1px solid #aaa; border-radius:3px; }
+  .btns { margin-top:12px; display:flex; gap:6px; flex-wrap:wrap; }
+  button { padding:5px 10px; font-size:12px; cursor:pointer; border:1px solid #888; background:#eef3fa; border-radius:3px; }
+  button:hover { background:#dce8f7; }
+  .msg { margin-top:8px; min-height:16px; color:#080; font-size:12px; }
+  .status { margin-top:12px; padding:10px; border-radius:4px; font-size:12px; line-height:1.6; background:#f7f7f7; border:1px solid #ddd; color:#444; min-height:40px; }
+  .status.wait { background:#fff8e1; border-color:#f0c36d; color:#7a5200; }
+  .status.ok   { background:#e8f5e9; border-color:#8bc34a; color:#1b5e20; }
+  .status.err  { background:#ffebee; border-color:#e57373; color:#b71c1c; }
+  .divider { margin:14px 0 6px; border-top:1px dashed #ccc; }
+  .start { width:100%; margin-top:6px; padding:8px; font-size:13px; font-weight:bold; background:#1a3a6b; color:#fff; border:none; border-radius:4px; }
+  .start:hover { background:#25509a; }
+  .stop { width:100%; margin-top:6px; padding:6px; background:#fff; color:#b71c1c; border:1px solid #e57373; border-radius:4px; }
+  .tip { margin-top:16px; padding:10px; background:#fafafa; border:1px solid #eee; font-size:11px; color:#666; line-height:1.6; }
+  .step { color:#1a3a6b; font-weight:bold; }
+  .summary { margin-top:8px; font-size:11px; max-height:180px; overflow-y:auto; border:1px solid #ddd; background:#fafafa; padding:6px; line-height:1.5; display:none; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h2>TR 序號兌換 · 多帳號</h2>
+  <label>選擇帳號</label>
+  <select id="sel"></select>
+
+  <label>名稱（不存在＝新增，存在＝修改）</label>
+  <input id="name" type="text" placeholder="輸入名稱後按儲存">
+
+  <label>帳號</label>
+  <input id="acc" type="text" autocomplete="off">
+
+  <label>密碼</label>
+  <input id="pwd" type="password" autocomplete="new-password">
+
+  <div class="btns">
+    <button id="save">儲存</button>
+    <button id="del">刪除</button>
+    <button id="fill">填入</button>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <div class="divider"></div>
+
+  <label>本次序號（套用到所有帳號）</label>
+  <input id="code" type="text" placeholder="輸入本次要兌換的序號" autocomplete="off">
+  <button class="start" id="start">▶ 開始兌換全部帳號</button>
+  <button class="stop" id="stop">■ 停止批次</button>
+  <button id="reload" style="width:100%;margin-top:6px;">重新載入兌換頁</button>
+
+  <div class="status" id="status">準備就緒。填序號 → 按開始，會依序兌換所有帳號。</div>
+  <div class="summary" id="summary"></div>
+
+  <div class="tip">
+    <span class="step">使用步驟</span><br>
+    1. 上方管理帳號：名稱不存在按儲存＝新增，存在＝修改。<br>
+    2. 輸入本次序號 → 按「開始兌換全部帳號」。<br>
+    3. 程式依序填入每個帳號的帳密與序號。<br>
+    4. 每個帳號你都要在右側點一次「我不是機器人」。<br>
+    5. 驗證通過自動送出，接著自動換下一個帳號。<br>
+    <br>
+    帳密只存本機，不會上傳。驗證由你本人點。
+  </div>
+</div>
+
+<script>
+let data = { list: [], selected: '' };
+const $ = id => document.getElementById(id);
+function msg(t){ $('msg').textContent=t; setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent='';},2500); }
+function find(n){ return data.list.find(x=>x.name===n); }
+function status(t, cls){ const s=$('status'); s.textContent=t; s.className='status'+(cls?' '+cls:''); }
+
+async function init(){
+  data = await window.trApi.getAccounts();
+  refresh();
+}
+function refresh(keep){
+  const sel=$('sel'); sel.innerHTML='';
+  if(!data.list.length){ const o=document.createElement('option'); o.value=''; o.textContent='-- 尚無帳號 --'; sel.appendChild(o); }
+  else data.list.forEach(x=>{ const o=document.createElement('option'); o.value=x.name; o.textContent=x.name; sel.appendChild(o); });
+  const target = keep || data.selected;
+  sel.value = find(target) ? target : (data.list.length ? data.list[0].name : '');
+  show();
+}
+function show(){
+  const it=find($('sel').value);
+  $('name').value = it?it.name:'';
+  $('acc').value  = it?it.acc:'';
+  $('pwd').value  = it?it.pwd:'';
+}
+async function fill(){
+  const it=find($('sel').value);
+  if(!it){ msg('請先新增帳號'); return; }
+  const ok=await window.trApi.fillForm(it.acc, it.pwd);
+  msg(ok?'已填入帳號密碼':'頁面尚未載入完成, 請稍後再按填入');
+}
+
+// 智能储存: 名称不存在=新增, 存在=修改
+$('save').addEventListener('click', async ()=>{
+  const nm=($('name').value||'').trim();
+  if(!nm){ msg('請輸入名稱'); return; }
+  const acc=($('acc').value||'').trim(), pwd=$('pwd').value||'';
+  let it=find(nm), action='';
+  if(it){ it.acc=acc; it.pwd=pwd; action='已修改'; }
+  else { data.list.push({name:nm,acc,pwd}); action='已新增'; }
+  data.selected=nm;
+  await window.trApi.saveAccounts(data);
+  refresh(nm);
+  msg(action+'「'+nm+'」✓');
+});
+
+$('sel').addEventListener('change', async ()=>{ show(); data.selected=$('sel').value; await window.trApi.saveAccounts(data); await fill(); });
+$('del').addEventListener('click', async ()=>{
+  const nm=$('sel').value;
+  if(!nm){ msg('沒有可刪除的帳號'); return; }
+  if(!confirm('確定刪除「'+nm+'」?')) return;
+  data.list=data.list.filter(x=>x.name!==nm);
+  data.selected='';
+  await window.trApi.saveAccounts(data);
+  refresh(); msg('已刪除');
+});
+$('fill').addEventListener('click', fill);
+
+// 批量兑换
+$('start').addEventListener('click', async ()=>{
+  if(!data.list.length){ status('請先新增至少一個帳號','err'); return; }
+  const code=($('code').value||'').trim();
+  if(!code){ status('請輸入本次序號','err'); return; }
+  $('summary').style.display='none'; $('summary').innerHTML='';
+  status('準備批量兌換 '+data.list.length+' 個帳號…','wait');
+  const ok=await window.trApi.startBatch(data.list, code);
+  if(!ok) status('啟動批次失敗','err');
+});
+$('stop').addEventListener('click', async ()=>{ await window.trApi.stopBatch(); status('已停止批次','err'); });
+$('reload').addEventListener('click', async ()=>{ await window.trApi.reloadSite(); status('已重新載入兌換頁',''); });
+
+// 主进程事件
+window.trApi.onBatchProgress(v=>{
+  status('兌換中 '+v.index+'/'+v.total+'：'+v.name+' → 請在右側點人機驗證','wait');
+});
+window.trApi.onBatchDone(results=>{
+  let html='<b>兌換完成彙總：</b><br>';
+  results.forEach((r,i)=>{ html+=(i+1)+'. '+r.name+'：'+r.result+'<br>'; });
+  $('summary').innerHTML=html;
+  $('summary').style.display='block';
+  status('全部 '+results.length+' 個帳號已處理完畢','ok');
+});
+window.trApi.onStatus(v=>{ if(v==='fillfail') status('寫入失敗, 請按「重新載入兌換頁」後再試','err'); });
+window.trApi.onResult(txt=>{ status('兌換結果: '+txt,'ok'); });
+
+init();
+</script>
+</body>
+</html>
