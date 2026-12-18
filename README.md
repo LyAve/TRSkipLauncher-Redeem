@@ -16,11 +16,11 @@
 | 子项目 | 目录 | 说明 |
 |---|---|---|
 | **TRSkipLauncher** | `launcher/` | 跳过官方启动器漫长的更新检查、直接进入游戏的启动器；含账号管理与自动登录、开服检测、Big5 解码。 |
-| **TR 序号兑换** | `redeem/`（`RedeemPatch` 分支） | 独立窗口的序号兑换工具（Electron）：多账号预存、自动填入账号密码与序号、Cloudflare 人机验证由本人点击后自动提交、支持批量兑换。 |
+| **TR 序号兑换** | [`redeem/`](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)（`2、RedeemPatch` 分支） | 独立窗口的序号兑换工具（Electron）：多账号预存、自动填入账号密码与序号、Cloudflare 人机验证由本人点击后自动提交、支持批量兑换。 |
 
 两个工具均为绿色免安装（可携版），只在本机运行，不上传任何数据。
 
-> 分支说明：默认分支 `SkipLaunche` 只收录启动器 `launcher/`；序号兑换代码位于 `RedeemPatch` 分支，目录结构与原先一致（`redeem/使用說明.txt`、`redeem/source/`）。
+> 分支说明：默认分支 `SkipLaunche` 只收录启动器 `launcher/`；序号兑换代码位于 [2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)，目录结构与原先一致（`redeem/使用說明.txt`、`redeem/source/`）。
 
 ### 仓库结构
 
@@ -36,7 +36,7 @@ TRSkipLauncher-Redeem/  （SkipLaunche 分支）
     ├── config.example.json     配置示例
     └── lr/                     Locale Remulator 元件（Big5 解码，LGPL-3.0）
 
-RedeemPatch 分支：
+2、RedeemPatch 分支：
 └── redeem/
     ├── 使用說明.txt
     └── source/                 序号兑换 Electron 源码
@@ -99,7 +99,7 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 - 账号密码以明文存于 `%APPDATA%\TRSkipLauncher\accounts.json`（独立于程序目录），请勿外传该文件。
 - 使用本工具可能违反游戏官方条款，风险自负。
 
-### 序号兑换（redeem/）功能说明
+### 序号兑换（redeem/）功能说明　→ [前往 2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)
 
 - **独立窗口**（Electron）：左侧多账号面板，右侧嵌入官方兑换页（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
 - **账号管理**：输入名称＋账号＋密码 → 按「儲存」＝ 新增；同名即修改；下拉可切换、可删除。
@@ -125,7 +125,7 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 - Cloudflare Turnstile 必须真人点击；程序不绕过、不破解人机验证（无有效 token 的请求会被挡回，如 `result=22`）。
 - 账号密码明文存本机 JSON；勿在公用电脑使用，也不要上传或分享该文件。
 - 大量／异常兑换可能违反官网条款，后果自负。
-- 若官网页面结构或字段名变了，自动填入可能失效，需对照页面更新 `RedeemPatch` 分支的 `redeem/source/main.js`。
+- 若官网页面结构或字段名变了，自动填入可能失效，需对照页面更新 `2、RedeemPatch` 分支的 `redeem/source/main.js`。
 - 源码构建：`cd redeem/source && npm install && npm start`（开发运行）；打包可用 `electron-builder` 或照 `使用說明.txt` 的说明用 `asar` 打成绿色版。
 
 ### 第三方元件：LR 解码仓库引用与归属
@@ -157,14 +157,14 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 | 子專案 | 目錄 | 分支 | 說明 |
 |---|---|---|---|
 | **TRSkipLauncher** | `launcher/` | `SkipLaunche`（預設） | 跳過官方啟動器漫長的更新檢查、直接進入遊戲的啟動器；含帳號管理與自動登入、開服檢測、Big5 解碼。 |
-| **TR 序號兌換** | `redeem/` | `RedeemPatch` | 獨立視窗的序號兌換工具（Electron）：多帳號預存、自動填入帳號密碼與序號、Cloudflare 人機驗證由本人點擊後自動提交、支援批量兌換。 |
+| **TR 序號兌換** | `redeem/` | [2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem) | 獨立視窗的序號兌換工具（Electron）：多帳號預存、自動填入帳號密碼與序號、Cloudflare 人機驗證由本人點擊後自動提交、支援批量兌換。 |
 
 兩個工具均為綠色免安裝（可攜版），只在本機執行，不上傳任何資料。
 
 ### 分支與目錄結構
 
 - 預設分支 `SkipLaunche`（`launcher/`）：`tr_launch.py`（主程式）、`tr_autologin.py`（帳號管理與自動登入）、`啟動.bat` / `Launch.bat` / `Launch.ps1`、`設定遊戲目錄.bat` / `還原設定.bat`、`使用說明.txt`、`更新日志.txt`、`config.example.json`，以及 `lr/`（Locale Remulator 元件，Big5 解碼，LGPL-3.0）。
-- 分支 `RedeemPatch`（`redeem/`）：目錄結構與原本一致 —— `使用說明.txt`、`source/`（`main.js`、`preload.js`、`renderer.html`、`package.json`、`package-lock.json`、`icon.ico`、`_download_electron.js`）。
+- 分支 [2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)（`redeem/`）：目錄結構與原本一致 —— `使用說明.txt`、`source/`（`main.js`、`preload.js`、`renderer.html`、`package.json`、`package-lock.json`、`icon.ico`、`_download_electron.js`）。
 
 > 說明：`launcher/runtime/`（可攜 Python 3.13 + NumPy，約 79 MB）、`redeem/source/node_modules/` 與編譯好的可攜包（`TRSkipLauncher.zip`、`TRRedeem.exe` 綠色目錄）未提交到倉庫。從原始碼執行 `launcher/` 需要 Python 3.11+ 與 `numpy`（`pip install --target runtime numpy` 可產生相同的 `runtime/` 目錄）；`redeem/source/` 執行 `npm install` 即可。
 
@@ -218,7 +218,7 @@ runtime\python.exe tr_launch.py set-path <遊戲目錄>
 - 帳號密碼以明文存於 `%APPDATA%\TRSkipLauncher\accounts.json`（獨立於程式目錄），請勿外傳。
 - 使用本工具可能違反遊戲官方條款，風險自負。
 
-### 序號兌換（`RedeemPatch` 分支 `redeem/`）功能與流程
+### 序號兌換（`2、RedeemPatch` 分支 `redeem/`）功能與流程　→ [前往 2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)
 
 - **獨立視窗**（Electron）：左側多帳號面板，右側嵌入官方兌換頁（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
 - **帳號管理**：輸入名稱＋帳號＋密碼 → 按「儲存」＝ 新增；同名即修改；下拉可切換、可刪除。
@@ -242,7 +242,7 @@ runtime\python.exe tr_launch.py set-path <遊戲目錄>
 - Cloudflare Turnstile 必須真人點擊；程式不繞過、不破解人機驗證（無有效 token 的請求會被擋回，如 `result=22`）。
 - 帳密明文存本機 JSON；勿在公用電腦使用，也不要上傳或分享該檔案。
 - 大量／異常兌換可能違反官網條款，後果自負。
-- 若官網頁面結構或欄位名變更，自動填入可能失效，需對照頁面更新 `RedeemPatch` 分支的 `redeem/source/main.js`。
+- 若官網頁面結構或欄位名變更，自動填入可能失效，需對照頁面更新 `2、RedeemPatch` 分支的 `redeem/source/main.js`。
 - 源碼建置：`cd redeem/source && npm install && npm start`（開發執行）；打包可用 `electron-builder`，或照 `使用說明.txt` 用 `asar` 打成綠色版。
 
 ### 第三方元件：LR 解碼倉庫引用與歸屬
@@ -274,11 +274,11 @@ This repository holds two Windows desktop helpers for **Tales Runner (HK)**, mai
 | Project | Folder | Description |
 |---|---|---|
 | **TRSkipLauncher** | `launcher/` | Portable launcher that skips the official launcher's slow update check and starts the game directly, plus account manager / auto-login, server-status check and Big5 decoding. |
-| **TR Serial Redeem** | `redeem/` (branch `RedeemPatch`) | Standalone Electron window for redeeming serial codes: multi-account vault, auto-fills account/password/code, waits for the human to solve Cloudflare Turnstile then submits automatically, supports batch redemption. |
+| **TR Serial Redeem** | [`redeem/`](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem) (branch `2、RedeemPatch`) | Standalone Electron window for redeeming serial codes: multi-account vault, auto-fills account/password/code, waits for the human to solve Cloudflare Turnstile then submits automatically, supports batch redemption. |
 
 Both are portable (no installation), run locally only and upload nothing.
 
-> Branch layout: the default branch `SkipLaunche` contains the launcher (`launcher/`) only; the serial redeem code lives on the `RedeemPatch` branch with the same paths as before (`redeem/使用說明.txt`, `redeem/source/`).
+> Branch layout: the default branch `SkipLaunche` contains the launcher (`launcher/`) only; the serial redeem code lives on the [2、RedeemPatch branch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem) with the same paths as before (`redeem/使用說明.txt`, `redeem/source/`).
 
 ### Repository layout
 
@@ -294,7 +294,7 @@ TRSkipLauncher-Redeem/  (branch SkipLaunche)
     ├── config.example.json     sample configuration
     └── lr/                     Locale Remulator binaries (Big5 decoding, LGPL-3.0)
 
-branch RedeemPatch:
+branch 2、RedeemPatch:
 └── redeem/
     ├── 使用說明.txt
     └── source/                 serial-redeem Electron source
@@ -357,7 +357,7 @@ runtime\python.exe tr_launch.py set-path <game dir>
 - Credentials are stored in plain text in `%APPDATA%\TRSkipLauncher\accounts.json` (separate from the app folder) — keep that file private.
 - Using this tool may violate the game's terms of service; use at your own risk.
 
-### Serial redemption (redeem/) — features
+### Serial redemption (redeem/) — features　→ [View on branch 2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)
 
 - **Standalone window** (Electron): account panel on the left, embedded official redemption page on the right (`https://trevent.funtown.com.hk/serial/app/serial_code.php`).
 - **Account vault**: enter name + account + password → "儲存" adds a new account (same name overwrites); dropdown to select, delete as needed.
@@ -383,7 +383,7 @@ runtime\python.exe tr_launch.py set-path <game dir>
 - Cloudflare Turnstile must be solved by a human; the tool neither bypasses nor automates the captcha (requests without a valid token are rejected, e.g. `result=22`).
 - Credentials are stored in plain-text JSON locally — do not use on shared PCs and never upload or share that file.
 - Heavy/abnormal redemption may violate the official terms; use at your own risk.
-- If the site changes its page structure or field names, auto-fill may break — update `redeem/source/main.js` on the `RedeemPatch` branch accordingly.
+- If the site changes its page structure or field names, auto-fill may break — update `redeem/source/main.js` on the `2、RedeemPatch` branch accordingly.
 - Building from source: `cd redeem/source && npm install && npm start` (dev run); package with `electron-builder`, or pack it into a portable folder with `asar` as described in `使用說明.txt`.
 
 ### Third-party notice — Locale Remulator (LR) reference & attribution
