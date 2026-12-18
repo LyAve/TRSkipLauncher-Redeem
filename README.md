@@ -3,7 +3,7 @@
 **《跑 Online (HK)》跳过更新启动器 + 序号兑换工具**
 *Tales Runner (HK) update-skip launcher + serial-code redeem tool*
 
-[简体中文](#zh) ｜ [English](#en)
+[简体中文](#zh) ｜ [繁體中文](#zh-hant) ｜ [English](#en)
 
 <a id="zh"></a>
 
@@ -16,23 +16,27 @@
 | 子项目 | 目录 | 说明 |
 |---|---|---|
 | **TRSkipLauncher** | `launcher/` | 跳过官方启动器漫长的更新检查、直接进入游戏的启动器；含账号管理与自动登录、开服检测、Big5 解码。 |
-| **TR 序号兑换** | `redeem/` | 独立窗口的序号兑换工具（Electron）：多账号预存、自动填入账号密码与序号、Cloudflare 人机验证由本人点击后自动提交、支持批量兑换。 |
+| **TR 序号兑换** | `redeem/`（`RedeemPatch` 分支） | 独立窗口的序号兑换工具（Electron）：多账号预存、自动填入账号密码与序号、Cloudflare 人机验证由本人点击后自动提交、支持批量兑换。 |
 
 两个工具均为绿色免安装（可携版），只在本机运行，不上传任何数据。
+
+> 分支说明：默认分支 `SkipLaunche` 只收录启动器 `launcher/`；序号兑换代码位于 `RedeemPatch` 分支，目录结构与原先一致（`redeem/使用說明.txt`、`redeem/source/`）。
 
 ### 仓库结构
 
 ```
-TRSkipLauncher-Redeem/
+TRSkipLauncher-Redeem/  （SkipLaunche 分支）
 ├── README.md
-├── launcher/                   TRSkipLauncher 源码与随附元件
-│   ├── tr_launch.py            主程序（选单 / 跳过更新 / 还原 / 开服检测）
-│   ├── tr_autologin.py         账号管理与自动登录模块
-│   ├── 启动.bat / Launch.bat    入口
-│   ├── 設定遊戲目錄.bat / 還原設定.bat / Launch.ps1
-│   ├── 使用說明.txt / 更新日志.txt
-│   ├── config.example.json     配置示例
-│   └── lr/                     Locale Remulator 元件（Big5 解码，LGPL-3.0）
+└── launcher/                   TRSkipLauncher 源码与随附元件
+    ├── tr_launch.py            主程序（选单 / 跳过更新 / 还原 / 开服检测）
+    ├── tr_autologin.py         账号管理与自动登录模块
+    ├── 启动.bat / Launch.bat    入口
+    ├── 設定遊戲目錄.bat / 還原設定.bat / Launch.ps1
+    ├── 使用說明.txt / 更新日志.txt
+    ├── config.example.json     配置示例
+    └── lr/                     Locale Remulator 元件（Big5 解码，LGPL-3.0）
+
+RedeemPatch 分支：
 └── redeem/
     ├── 使用說明.txt
     └── source/                 序号兑换 Electron 源码
@@ -121,7 +125,7 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 - Cloudflare Turnstile 必须真人点击；程序不绕过、不破解人机验证（无有效 token 的请求会被挡回，如 `result=22`）。
 - 账号密码明文存本机 JSON；勿在公用电脑使用，也不要上传或分享该文件。
 - 大量／异常兑换可能违反官网条款，后果自负。
-- 若官网页面结构或字段名变了，自动填入可能失效，需对照页面更新 `redeem/source/main.js`。
+- 若官网页面结构或字段名变了，自动填入可能失效，需对照页面更新 `RedeemPatch` 分支的 `redeem/source/main.js`。
 - 源码构建：`cd redeem/source && npm install && npm start`（开发运行）；打包可用 `electron-builder` 或照 `使用說明.txt` 的说明用 `asar` 打成绿色版。
 
 ### 第三方元件：LR 解码仓库引用与归属
@@ -142,6 +146,123 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 - 本仓库内的两个工具为个人自用脚本，按现状（AS IS）提供、不附带任何担保；使用造成的一切后果（含账号风险）由使用者自负。
 - 感谢 Locale Remulator 的作者 InWILL 开源分享。
 
+<a id="zh-hant"></a>
+
+## 繁體中文
+
+### 專案介紹
+
+本倉庫收錄兩個用於《跑 Online (HK)》（Tales Runner HK）的 Windows 桌面工具，以分支區分維護：
+
+| 子專案 | 目錄 | 分支 | 說明 |
+|---|---|---|---|
+| **TRSkipLauncher** | `launcher/` | `SkipLaunche`（預設） | 跳過官方啟動器漫長的更新檢查、直接進入遊戲的啟動器；含帳號管理與自動登入、開服檢測、Big5 解碼。 |
+| **TR 序號兌換** | `redeem/` | `RedeemPatch` | 獨立視窗的序號兌換工具（Electron）：多帳號預存、自動填入帳號密碼與序號、Cloudflare 人機驗證由本人點擊後自動提交、支援批量兌換。 |
+
+兩個工具均為綠色免安裝（可攜版），只在本機執行，不上傳任何資料。
+
+### 分支與目錄結構
+
+- 預設分支 `SkipLaunche`（`launcher/`）：`tr_launch.py`（主程式）、`tr_autologin.py`（帳號管理與自動登入）、`啟動.bat` / `Launch.bat` / `Launch.ps1`、`設定遊戲目錄.bat` / `還原設定.bat`、`使用說明.txt`、`更新日志.txt`、`config.example.json`，以及 `lr/`（Locale Remulator 元件，Big5 解碼，LGPL-3.0）。
+- 分支 `RedeemPatch`（`redeem/`）：目錄結構與原本一致 —— `使用說明.txt`、`source/`（`main.js`、`preload.js`、`renderer.html`、`package.json`、`package-lock.json`、`icon.ico`、`_download_electron.js`）。
+
+> 說明：`launcher/runtime/`（可攜 Python 3.13 + NumPy，約 79 MB）、`redeem/source/node_modules/` 與編譯好的可攜包（`TRSkipLauncher.zip`、`TRRedeem.exe` 綠色目錄）未提交到倉庫。從原始碼執行 `launcher/` 需要 Python 3.11+ 與 `numpy`（`pip install --target runtime numpy` 可產生相同的 `runtime/` 目錄）；`redeem/source/` 執行 `npm install` 即可。
+
+### 啟動器（launcher/）功能說明
+
+- **跳過更新**：臨時把 `patch.xml`、`patch.st` 內的更新伺服器位址改為 `127.0.0.1`，讓官方啟動器走自帶的「更新程式失敗（要繼續進行遊戲嗎?）→ 是」分支；只改文字設定，不動任何 exe / dll，反作弊照常啟動。
+- **自動確認**：自動按 Enter 確認啟動器的「更新程式失敗」彈窗，並排除主視窗（標題「跑Online」），不會浪費按鍵次數。
+- **自動還原**：最慢 N 秒（預設 12 秒，可調 3–600）後還原那兩個設定檔；偵測到遊戲啟動或按任意鍵時提前還原。
+- **免 302 快速跳過**：`127.0.0.1:80` 無人監聽（例如沒開 302）時，工具臨時在該埠起一個迷你假更新應答（回 `HTTP 404` + `Content-Length: 0`），約 1 秒即判失敗，不必等 Windows 約 18–20 秒的 TCP 連線逾時；若 302 正在監聽則直接沿用。
+- **Big5 解碼**：系統「非 Unicode 程式語言」為簡體（CP936）時，以內附的 Locale Remulator（`lr/`）把被啟動的遊戲行程樹模擬成香港繁體（CP950／LCID 3076），遊戲內繁體文字正常顯示；系統 ACP 已是 950 或 `config.json` 設 `"locale_hook": false` 時自動略過。工具路徑含非 ASCII 字元時，會自動把 `lr/` 暫存到純英文目錄再注入。
+- **反作弊殘留清理**：啟動前清理上次殘留的反作弊行程（`*.xem`、`xldr_*`、`xm.exe`、`treac.exe` 等），僅在主程式未執行時動作。
+- **開服檢測**（選單 [7] / `check`）：以官網公告的「更新預告維護時段」＋「完成維護公告」為準，埠探測只作前置條件（埠不通＝一定未開）。
+- **帳號管理與自動登入**（選單 [8] / `accounts`）：多組帳號增刪改；選定帳號後自動等登錄畫面、填入帳密並登入。遊戲剛打開時兩欄必為空白：首次輸入不清空，直接按第一版速度填入（按鍵與逐字不留間隔），輸完截一張圖確認兩欄有字才送 Enter；若登入失敗（或首次輸入未確認到字）才進入「雙清」流程（End/Home→Backspace/Delete 清空＋像素確認全空，較慢按鍵間隔，兩欄確認有字才送 Enter）。
+
+### 啟動器設定與使用方法
+
+**環境**：Windows 10 / 11 x64。可攜包已內含 Python 執行環境；從原始碼執行需 Python 3.11+ 與 `numpy`。
+
+**首次使用**
+
+1. 把可攜包解壓到任意**純英文路徑**（中文路徑雖會自動處理 `lr/`，仍建議英文路徑）。
+2. 雙擊 `啟動.bat` 或 `Launch.bat` 開啟選單。
+3. 首次會要求指定遊戲安裝目錄（內含 `talesrunner.exe`、`patch.xml`、`patch.st`），之後記在 `config.json`。
+4. 選單按 `[1]` 即「跳過更新並啟動」。
+
+**選單項目**：`[1]` 跳過更新並啟動　`[2]` 查看狀態　`[3]` 立即還原設定　`[4]` 變更遊戲目錄　`[5]` 使用說明　`[6]` 調整自動還原秒數　`[7]` 檢測是否已開服　`[8]` 帳號管理　`[0]` 離開
+
+**命令列**
+
+```
+runtime\python.exe tr_launch.py menu
+runtime\python.exe tr_launch.py skip [秒數]
+runtime\python.exe tr_launch.py status | restore | check | accounts
+runtime\python.exe tr_launch.py set-path <遊戲目錄>
+```
+
+**config.json**（與 `tr_launch.py` 同目錄，UTF-8；首次執行自動產生，範例見 `launcher/config.example.json`）
+
+| 鍵 | 說明 | 預設 |
+|---|---|---|
+| `game_dir` | 遊戲安裝目錄 | 首次執行時選擇 |
+| `restore_delay` | 自動還原秒數（3–600） | `12` |
+| `locale_hook` | 是否啟用 LR Big5 解碼鉤子 | `true` |
+| `game_server_ip` / `game_server_ips` | 開服檢測指定 IP（不填則動態 DNS ＋ 內建候選 IP） | — |
+| `game_server_ports` | 開服檢測的埠 | `[9000, 9153]` |
+| `accounts_path` | accounts.json 位置（一般不用改） | `%APPDATA%\TRSkipLauncher\accounts.json` |
+
+**注意事項**
+
+- 只改寫 `patch.xml` 與 `patch.st`，並先備份到 `<遊戲目錄>\_launch_backup\`；中途異常可雙擊 `還原設定.bat` 手動還原。
+- 帳號密碼以明文存於 `%APPDATA%\TRSkipLauncher\accounts.json`（獨立於程式目錄），請勿外傳。
+- 使用本工具可能違反遊戲官方條款，風險自負。
+
+### 序號兌換（`RedeemPatch` 分支 `redeem/`）功能與流程
+
+- **獨立視窗**（Electron）：左側多帳號面板，右側嵌入官方兌換頁（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
+- **帳號管理**：輸入名稱＋帳號＋密碼 → 按「儲存」＝ 新增；同名即修改；下拉可切換、可刪除。
+- **自動填入**：在官方頁內自動填入帳號、密碼與本次序號（欄位 `account` / `passward` / `code`；`passward` 為官網原文拼寫）。
+- **驗證通過自動提交**：監控 Cloudflare Turnstile 的 `cf-turnstile-response`，驗證 token 出現後自動送出表單。
+- **批量兌換**：把一個序號依次套用到所有已存帳號，逐帳號填表、讀回結果並彙總；可隨時中止。
+- **資料位置**：帳號存 `%APPDATA%\tr-redeem\tr_accounts.json`，與程式目錄分開，更新／移動程式不會遺失。
+
+**兌換流程**
+
+1. 雙擊 `Launch.bat`（或 `TRRedeem.exe`）開啟程式。
+2. 左側輸入名稱／帳號／密碼 → 按「儲存」建好帳號（可建多個）。
+3. 右側載入官方兌換頁；在「本次序號」輸入序號（例如 `WAQ28R`）。
+4. 按「▶ 開始兌換全部帳號」。
+5. 右側出現 Cloudflare 驗證 → **由你本人點「我不是機器人」**。
+6. 驗證通過 → 程式自動提交表單 → 讀回結果 → 自動換下一個帳號。
+7. 完成後下方顯示每個帳號的結果彙總；中途可按「■ 停止批次」。
+
+**注意事項**
+
+- Cloudflare Turnstile 必須真人點擊；程式不繞過、不破解人機驗證（無有效 token 的請求會被擋回，如 `result=22`）。
+- 帳密明文存本機 JSON；勿在公用電腦使用，也不要上傳或分享該檔案。
+- 大量／異常兌換可能違反官網條款，後果自負。
+- 若官網頁面結構或欄位名變更，自動填入可能失效，需對照頁面更新 `RedeemPatch` 分支的 `redeem/source/main.js`。
+- 源碼建置：`cd redeem/source && npm install && npm start`（開發執行）；打包可用 `electron-builder`，或照 `使用說明.txt` 用 `asar` 打成綠色版。
+
+### 第三方元件：LR 解碼倉庫引用與歸屬
+
+本倉庫 `launcher/lr/` 隨附第三方元件 **Locale Remulator**（簡稱 LR），用於上述 Big5 解碼：
+
+- **倉庫網址**：https://github.com/InWILL/Locale_Remulator
+- **作者／歸屬**：InWILL 及 Locale Remulator 專案貢獻者（著作權歸原作者所有）
+- **授權**：GNU Lesser General Public License v3.0（LGPL-3.0），完整條款見 `launcher/lr/LICENSE`
+- **用途**：以 Detours 注入目標行程，把其 ANSI 代碼頁與地區設定模擬為 CP950／LCID 3076（香港繁體），讓 Big5 編碼的《跑 Online (HK)》在簡體或其他非繁體 Windows 上正確顯示文字。本工具只使用其「Run in HK (Admin)」profile（GUID `464cbe2a-d6ab-4217-8a23-86920ae19fac`）。
+- **本倉庫的改動**：僅把 `lr/LRConfig.xml` 內 HK profile 的 `HookIME`、`HookLCID` 由 `true` 改為 `false`；其餘二進位檔原樣隨附，未修改、未重新編譯（詳見 `launcher/lr/README.md`）。
+- **備註**：若你的 LR 解碼元件實際來自其他倉庫／分支，請把上面的網址替換為實際來源（占位：`<LR_REPO_URL>`），並保留原作者歸屬。
+
+另：`redeem/` 以 Electron（MIT 授權）建置；啟動器開服檢測會讀取官網公告頁。
+
+### 許可與致謝
+
+- 本倉庫內的兩個工具為個人自用腳本，按現狀（AS IS）提供、不附帶任何擔保；使用造成的一切後果（含帳號風險）由使用者自負。
+- 感謝 Locale Remulator 的作者 InWILL 開源分享。
+
 <a id="en"></a>
 
 ## English
@@ -153,23 +274,27 @@ This repository holds two Windows desktop helpers for **Tales Runner (HK)**, mai
 | Project | Folder | Description |
 |---|---|---|
 | **TRSkipLauncher** | `launcher/` | Portable launcher that skips the official launcher's slow update check and starts the game directly, plus account manager / auto-login, server-status check and Big5 decoding. |
-| **TR Serial Redeem** | `redeem/` | Standalone Electron window for redeeming serial codes: multi-account vault, auto-fills account/password/code, waits for the human to solve Cloudflare Turnstile then submits automatically, supports batch redemption. |
+| **TR Serial Redeem** | `redeem/` (branch `RedeemPatch`) | Standalone Electron window for redeeming serial codes: multi-account vault, auto-fills account/password/code, waits for the human to solve Cloudflare Turnstile then submits automatically, supports batch redemption. |
 
 Both are portable (no installation), run locally only and upload nothing.
+
+> Branch layout: the default branch `SkipLaunche` contains the launcher (`launcher/`) only; the serial redeem code lives on the `RedeemPatch` branch with the same paths as before (`redeem/使用說明.txt`, `redeem/source/`).
 
 ### Repository layout
 
 ```
-TRSkipLauncher-Redeem/
+TRSkipLauncher-Redeem/  (branch SkipLaunche)
 ├── README.md
-├── launcher/                   TRSkipLauncher source + bundled components
-│   ├── tr_launch.py            main program (menu / skip / restore / server check)
-│   ├── tr_autologin.py         account manager and auto-login module
-│   ├── 启动.bat / Launch.bat    entry points
-│   ├── 設定遊戲目錄.bat / 還原設定.bat / Launch.ps1
-│   ├── 使用說明.txt / 更新日志.txt
-│   ├── config.example.json     sample configuration
-│   └── lr/                     Locale Remulator binaries (Big5 decoding, LGPL-3.0)
+└── launcher/                   TRSkipLauncher source + bundled components
+    ├── tr_launch.py            main program (menu / skip / restore / server check)
+    ├── tr_autologin.py         account manager and auto-login module
+    ├── 启动.bat / Launch.bat    entry points
+    ├── 設定遊戲目錄.bat / 還原設定.bat / Launch.ps1
+    ├── 使用說明.txt / 更新日志.txt
+    ├── config.example.json     sample configuration
+    └── lr/                     Locale Remulator binaries (Big5 decoding, LGPL-3.0)
+
+branch RedeemPatch:
 └── redeem/
     ├── 使用說明.txt
     └── source/                 serial-redeem Electron source
@@ -258,7 +383,7 @@ runtime\python.exe tr_launch.py set-path <game dir>
 - Cloudflare Turnstile must be solved by a human; the tool neither bypasses nor automates the captcha (requests without a valid token are rejected, e.g. `result=22`).
 - Credentials are stored in plain-text JSON locally — do not use on shared PCs and never upload or share that file.
 - Heavy/abnormal redemption may violate the official terms; use at your own risk.
-- If the site changes its page structure or field names, auto-fill may break — update `redeem/source/main.js` accordingly.
+- If the site changes its page structure or field names, auto-fill may break — update `redeem/source/main.js` on the `RedeemPatch` branch accordingly.
 - Building from source: `cd redeem/source && npm install && npm start` (dev run); package with `electron-builder`, or pack it into a portable folder with `asar` as described in `使用說明.txt`.
 
 ### Third-party notice — Locale Remulator (LR) reference & attribution
