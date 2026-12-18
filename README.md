@@ -5,6 +5,8 @@
 
 [简体中文](#zh) ｜ [繁體中文](#zh-hant) ｜ [English](#en)
 
+**分支 Branches**：[SkipLaunche](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/SkipLaunche) ｜ [2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch) ｜ [3、AnubisRaid](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/3%E3%80%81AnubisRaid)
+
 <a id="zh"></a>
 
 ## 简体中文
