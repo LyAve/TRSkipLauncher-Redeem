@@ -16,11 +16,11 @@
 | 子项目 | 目录 | 说明 |
 |---|---|---|
 | **TRSkipLauncher** | `launcher/` | 跳过官方启动器漫长的更新检查、直接进入游戏的启动器；含账号管理与自动登录、开服检测、Big5 解码。 |
-| **TR 序号兑换** | [`redeem/`](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)（`2、RedeemPatch` 分支） | 独立窗口的序号兑换工具（Electron）：多账号预存、自动填入账号密码与序号、Cloudflare 人机验证由本人点击后自动提交、支持批量兑换。 |
+| **TR 序号兑换** | [`redeem/`](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch)（`2、RedeemPatch` 分支） | 独立窗口的序号兑换工具（Electron）：多账号预存、自动填入账号密码与序号、Cloudflare 人机验证由本人点击后自动提交、支持批量兑换。 |
 
 两个工具均为绿色免安装（可携版），只在本机运行，不上传任何数据。
 
-> 分支说明：默认分支 `SkipLaunche` 只收录启动器 `launcher/`；序号兑换代码位于 [2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)，目录结构与原先一致（`redeem/使用說明.txt`、`redeem/source/`）。
+> 分支说明：默认分支 `SkipLaunche` 只收录启动器 `launcher/`；序号兑换代码位于 [2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch)，目录结构与原先一致（`redeem/使用說明.txt`、`redeem/source/`）。
 
 ### 仓库结构
 
@@ -99,7 +99,7 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 - 账号密码以明文存于 `%APPDATA%\TRSkipLauncher\accounts.json`（独立于程序目录），请勿外传该文件。
 - 使用本工具可能违反游戏官方条款，风险自负。
 
-### 序号兑换（redeem/）功能说明　→ [前往 2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)
+### 序号兑换（redeem/）功能说明　→ [前往 2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch)
 
 - **独立窗口**（Electron）：左侧多账号面板，右侧嵌入官方兑换页（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
 - **账号管理**：输入名称＋账号＋密码 → 按「儲存」＝ 新增；同名即修改；下拉可切换、可删除。
@@ -157,14 +157,14 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 | 子專案 | 目錄 | 分支 | 說明 |
 |---|---|---|---|
 | **TRSkipLauncher** | `launcher/` | `SkipLaunche`（預設） | 跳過官方啟動器漫長的更新檢查、直接進入遊戲的啟動器；含帳號管理與自動登入、開服檢測、Big5 解碼。 |
-| **TR 序號兌換** | `redeem/` | [2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem) | 獨立視窗的序號兌換工具（Electron）：多帳號預存、自動填入帳號密碼與序號、Cloudflare 人機驗證由本人點擊後自動提交、支援批量兌換。 |
+| **TR 序號兌換** | `redeem/` | [2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch) | 獨立視窗的序號兌換工具（Electron）：多帳號預存、自動填入帳號密碼與序號、Cloudflare 人機驗證由本人點擊後自動提交、支援批量兌換。 |
 
 兩個工具均為綠色免安裝（可攜版），只在本機執行，不上傳任何資料。
 
 ### 分支與目錄結構
 
 - 預設分支 `SkipLaunche`（`launcher/`）：`tr_launch.py`（主程式）、`tr_autologin.py`（帳號管理與自動登入）、`啟動.bat` / `Launch.bat` / `Launch.ps1`、`設定遊戲目錄.bat` / `還原設定.bat`、`使用說明.txt`、`更新日志.txt`、`config.example.json`，以及 `lr/`（Locale Remulator 元件，Big5 解碼，LGPL-3.0）。
-- 分支 [2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)（`redeem/`）：目錄結構與原本一致 —— `使用說明.txt`、`source/`（`main.js`、`preload.js`、`renderer.html`、`package.json`、`package-lock.json`、`icon.ico`、`_download_electron.js`）。
+- 分支 [2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch)（`redeem/`）：目錄結構與原本一致 —— `使用說明.txt`、`source/`（`main.js`、`preload.js`、`renderer.html`、`package.json`、`package-lock.json`、`icon.ico`、`_download_electron.js`）。
 
 > 說明：`launcher/runtime/`（可攜 Python 3.13 + NumPy，約 79 MB）、`redeem/source/node_modules/` 與編譯好的可攜包（`TRSkipLauncher.zip`、`TRRedeem.exe` 綠色目錄）未提交到倉庫。從原始碼執行 `launcher/` 需要 Python 3.11+ 與 `numpy`（`pip install --target runtime numpy` 可產生相同的 `runtime/` 目錄）；`redeem/source/` 執行 `npm install` 即可。
 
@@ -218,7 +218,7 @@ runtime\python.exe tr_launch.py set-path <遊戲目錄>
 - 帳號密碼以明文存於 `%APPDATA%\TRSkipLauncher\accounts.json`（獨立於程式目錄），請勿外傳。
 - 使用本工具可能違反遊戲官方條款，風險自負。
 
-### 序號兌換（`2、RedeemPatch` 分支 `redeem/`）功能與流程　→ [前往 2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)
+### 序號兌換（`2、RedeemPatch` 分支 `redeem/`）功能與流程　→ [前往 2、RedeemPatch 分支](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch)
 
 - **獨立視窗**（Electron）：左側多帳號面板，右側嵌入官方兌換頁（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
 - **帳號管理**：輸入名稱＋帳號＋密碼 → 按「儲存」＝ 新增；同名即修改；下拉可切換、可刪除。
@@ -274,11 +274,11 @@ This repository holds two Windows desktop helpers for **Tales Runner (HK)**, mai
 | Project | Folder | Description |
 |---|---|---|
 | **TRSkipLauncher** | `launcher/` | Portable launcher that skips the official launcher's slow update check and starts the game directly, plus account manager / auto-login, server-status check and Big5 decoding. |
-| **TR Serial Redeem** | [`redeem/`](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem) (branch `2、RedeemPatch`) | Standalone Electron window for redeeming serial codes: multi-account vault, auto-fills account/password/code, waits for the human to solve Cloudflare Turnstile then submits automatically, supports batch redemption. |
+| **TR Serial Redeem** | [`redeem/`](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch) (branch `2、RedeemPatch`) | Standalone Electron window for redeeming serial codes: multi-account vault, auto-fills account/password/code, waits for the human to solve Cloudflare Turnstile then submits automatically, supports batch redemption. |
 
 Both are portable (no installation), run locally only and upload nothing.
 
-> Branch layout: the default branch `SkipLaunche` contains the launcher (`launcher/`) only; the serial redeem code lives on the [2、RedeemPatch branch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem) with the same paths as before (`redeem/使用說明.txt`, `redeem/source/`).
+> Branch layout: the default branch `SkipLaunche` contains the launcher (`launcher/`) only; the serial redeem code lives on the [2、RedeemPatch branch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch) with the same paths as before (`redeem/使用說明.txt`, `redeem/source/`).
 
 ### Repository layout
 
@@ -357,7 +357,7 @@ runtime\python.exe tr_launch.py set-path <game dir>
 - Credentials are stored in plain text in `%APPDATA%\TRSkipLauncher\accounts.json` (separate from the app folder) — keep that file private.
 - Using this tool may violate the game's terms of service; use at your own risk.
 
-### Serial redemption (redeem/) — features　→ [View on branch 2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch/redeem)
+### Serial redemption (redeem/) — features　→ [View on branch 2、RedeemPatch](https://github.com/LyaVe/TRSkipLauncher-Redeem/tree/2%E3%80%81RedeemPatch)
 
 - **Standalone window** (Electron): account panel on the left, embedded official redemption page on the right (`https://trevent.funtown.com.hk/serial/app/serial_code.php`).
 - **Account vault**: enter name + account + password → "儲存" adds a new account (same name overwrites); dropdown to select, delete as needed.
