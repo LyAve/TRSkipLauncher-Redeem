@@ -405,8 +405,11 @@ def send_vk(vk, hold=0.03, gap=0.02):
     """
     ext = vk in (VK_TAB, VK_RETURN, VK_DELETE, VK_END, VK_HOME)
     _key_event(vk, up=False, extended=ext)
-    time.sleep(hold)
-    _key_event(vk, up=True, extended=ext)
+    try:
+        time.sleep(hold)
+    finally:
+        # Ctrl+C 中斷時也必須放開按鍵，否則該鍵會卡在按下狀態
+        _key_event(vk, up=True, extended=ext)
     if gap:
         time.sleep(gap)
 
@@ -467,8 +470,11 @@ def click_at(x, y):
     u.SetCursorPos(int(x), int(y))
     time.sleep(0.10)
     u.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
-    time.sleep(0.06)
-    u.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
+    try:
+        time.sleep(0.06)
+    finally:
+        # Ctrl+C 中斷時也必須放開左鍵，否則會卡在按住狀態
+        u.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
     time.sleep(0.12)
 
 

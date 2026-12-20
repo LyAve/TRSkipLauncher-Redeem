@@ -1200,8 +1200,10 @@ def _send_enter():
     """送出 Enter（keybd_event，本機實測有效；SendInput 在此環境會被過濾）。"""
     u = ctypes.windll.user32
     u.keybd_event(0x0D, 0, 0, 0)
-    time.sleep(0.05)
-    u.keybd_event(0x0D, 0, 2, 0)
+    try:
+        time.sleep(0.05)
+    finally:
+        u.keybd_event(0x0D, 0, 2, 0)
 
 
 def auto_confirm_update_fail(presses=AUTO_CONFIRM_PRESSES, timeout=AUTO_CONFIRM_TIMEOUT):
@@ -1275,32 +1277,34 @@ def do_skip(wait_s=None, prompt=True):
     out("    " + info)
 
     ensure_backup()
-    apply_skip()
-    before_pids = snapshot_game_pids()
-    fake_srv = start_fake_patch_server()
-    if fake_srv:
-        out("  [更新服] 已在本機 %s:%d 啟動假更新應答（立即回失敗，免等逾時）"
-            % (FAKE_HOST, FAKE_SERVER_PORT))
-    else:
-        out("  [更新服] %s:%d 已有其他程式在監聽（例如 302），直接沿用" % (FAKE_HOST, FAKE_SERVER_PORT))
-    out("")
-    out("  正在啟動官方啟動器 talesrunner.exe …")
-    out("  「更新程式失敗(要繼續進行遊戲嗎?)」會自動按 Enter 確認（兩個）。")
-    out("  最慢 %d 秒後自動還原設定；遊戲啟動或按任意鍵時會提前還原。" % wait_s)
-    out("  （還原只影響更新設定，不影響已進入的遊戲）")
-    out("")
-    p = run_launcher()
-    if p is None:
-        restore()
-        stop_fake_patch_server(fake_srv)
-        return 3
-    # 背景自動確認更新失敗視窗（不影響下方還原倒數）
-    start_auto_confirm()
-
+    applied = False
+    fake_srv = None
     reason = "倒數時間到"
-    deadline = time.time() + wait_s
-    last_shown = -1
     try:
+        applied = True
+        apply_skip()
+        before_pids = snapshot_game_pids()
+        fake_srv = start_fake_patch_server()
+        if fake_srv:
+            out("  [更新服] 已在本機 %s:%d 啟動假更新應答（立即回失敗，免等逾時）"
+                % (FAKE_HOST, FAKE_SERVER_PORT))
+        else:
+            out("  [更新服] %s:%d 已有其他程式在監聽（例如 302），直接沿用" % (FAKE_HOST, FAKE_SERVER_PORT))
+        out("")
+        out("  正在啟動官方啟動器 talesrunner.exe …")
+        out("  「更新程式失敗(要繼續進行遊戲嗎?)」會自動按 Enter 確認（兩個）。")
+        out("  最慢 %d 秒後自動還原設定；遊戲啟動或按任意鍵時會提前還原。" % wait_s)
+        out("  （還原只影響更新設定，不影響已進入的遊戲）")
+        out("")
+        p = run_launcher()
+        if p is None:
+            reason = "啟動器無法啟動"
+            return 3
+        # 背景自動確認更新失敗視窗（不影響下方還原倒數）
+        start_auto_confirm()
+
+        deadline = time.time() + wait_s
+        last_shown = -1
         while True:
             left = deadline - time.time()
             if left <= 0:
@@ -1326,12 +1330,14 @@ def do_skip(wait_s=None, prompt=True):
             time.sleep(0.25)
     except KeyboardInterrupt:
         out("")
-        reason = "收到中斷"
+        reason = "收到中斷（Ctrl+C）"
+        raise
     finally:
-        out("  [還原原因] %s" % reason)
-        restore()
-        stop_fake_patch_server(fake_srv)
-        status()
+        if applied:
+            out("  [還原原因] %s" % reason)
+            restore()
+            stop_fake_patch_server(fake_srv)
+            status()
     out("")
     out("  [完成] 設定已還原，下次啟動恢復官方正常更新檢查。")
 
@@ -1463,7 +1469,7 @@ def show_help():
     out("  · 內附可攜式 Python 執行環境，複製整個資料夾即可在其它電腦使用。")
 
 
-def main():
+def _main():
     fix_console()
     argv = sys.argv[1:]
 
@@ -1561,6 +1567,16 @@ def main():
     out("  [錯誤] 未知指令：%s" % mode)
     out(__doc__)
     return 1
+
+
+def main():
+    """程式入口：Ctrl+C（中斷訊號）時乾淨結束，不印 Traceback。"""
+    try:
+        return _main()
+    except KeyboardInterrupt:
+        out("")
+        out("  [中斷] 已收到 Ctrl+C，程式結束。")
+        return 0
 
 
 if __name__ == "__main__":
