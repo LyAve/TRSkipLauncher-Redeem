@@ -1380,42 +1380,56 @@ def do_menu():
         out("")
         try:
             ch = input("  請輸入序號並按 Enter：").strip()
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
             return 0
+        except KeyboardInterrupt:
+            out("")
+            out("  [中斷] 已返回主選單。")
+            continue
         if ch == "0":
             return 0
-        if ch == "1":
-            if not GAME_DIR:
-                out("  [提示] 請先設定遊戲目錄（選項 4）。")
+        try:
+            if ch == "1":
+                if not GAME_DIR:
+                    out("  [提示] 請先設定遊戲目錄（選項 4）。")
+                else:
+                    do_skip()
+            elif ch == "2":
+                status()
+            elif ch == "3":
+                restore()
+                status()
+            elif ch == "4":
+                if choose_game_dir():
+                    discover_hosts()
+            elif ch == "5":
+                show_help()
+            elif ch == "6":
+                change_restore_delay()
+            elif ch == "7":
+                check_server()
+            elif ch == "8":
+                try:
+                    import tr_autologin
+                    tr_autologin.account_menu()
+                except Exception as e:
+                    out("  [錯誤] 自動登入模組不可用：%s" % e)
             else:
-                do_skip()
-        elif ch == "2":
-            status()
-        elif ch == "3":
-            restore()
-            status()
-        elif ch == "4":
-            if choose_game_dir():
-                discover_hosts()
-        elif ch == "5":
-            show_help()
-        elif ch == "6":
-            change_restore_delay()
-        elif ch == "7":
-            check_server()
-        elif ch == "8":
-            try:
-                import tr_autologin
-                tr_autologin.account_menu()
-            except Exception as e:
-                out("  [錯誤] 自動登入模組不可用：%s" % e)
-        else:
-            out("  [提示] 無效序號，請重新輸入。")
+                out("  [提示] 無效序號，請重新輸入。")
+                continue
+        except KeyboardInterrupt:
+            # Ctrl+C 只中止目前操作（do_skip 的 finally 已還原設定），回到初始選單
+            out("")
+            out("  [中斷] 已取消目前操作，返回主選單。")
             continue
         try:
             input("\n  按 Enter 返回選單 …")
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
             return 0
+        except KeyboardInterrupt:
+            out("")
+            out("  [中斷] 已返回主選單。")
+            continue
 
 
 def change_restore_delay():
@@ -1549,7 +1563,12 @@ def _main():
     discover_hosts()
 
     if mode == "menu":
-        return do_menu()
+        while True:
+            try:
+                return do_menu()
+            except KeyboardInterrupt:
+                out("")
+                out("  [中斷] 已返回主選單。")
     if mode == "status":
         status()
         return 0
