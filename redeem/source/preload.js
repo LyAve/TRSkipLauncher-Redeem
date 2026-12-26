@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld('trApi', {
   saveAccounts: (d) => ipcRenderer.invoke('save-accounts', d),
   fillForm: (acc, pwd) => ipcRenderer.invoke('fill-form', acc, pwd),
   startRedeem: (acc, pwd, code) => ipcRenderer.invoke('start-redeem', acc, pwd, code),
-  startBatch: (list, code) => ipcRenderer.invoke('start-batch', list, code),
+  startBatch: (list, codes) => ipcRenderer.invoke('start-batch', list, codes),
   stopBatch: () => ipcRenderer.invoke('stop-batch'),
   reloadSite: () => ipcRenderer.invoke('reload-site'),
   onStatus: (cb) => ipcRenderer.on('redeem-status', (e, v) => cb(v)),

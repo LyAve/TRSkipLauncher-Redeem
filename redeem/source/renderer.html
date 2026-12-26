@@ -9,7 +9,9 @@
   .panel { width:310px; height:100vh; box-sizing:border-box; padding:14px; background:#fff; border-right:2px solid #ccc; overflow-y:auto; }
   h2 { font-size:15px; margin:0 0 12px; color:#1a3a6b; }
   label { display:block; margin:8px 0 3px; font-size:12px; color:#555; }
-  input, select { width:100%; box-sizing:border-box; padding:5px; font-size:13px; border:1px solid #aaa; border-radius:3px; }
+  input, select, textarea { width:100%; box-sizing:border-box; padding:5px; font-size:13px; border:1px solid #aaa; border-radius:3px; }
+  textarea { font-family:Consolas,"Courier New",monospace; resize:vertical; }
+  .hint { margin-top:3px; font-size:11px; color:#777; }
   .btns { margin-top:12px; display:flex; gap:6px; flex-wrap:wrap; }
   button { padding:5px 10px; font-size:12px; cursor:pointer; border:1px solid #888; background:#eef3fa; border-radius:3px; }
   button:hover { background:#dce8f7; }
@@ -51,22 +53,25 @@
 
   <div class="divider"></div>
 
-  <label>本次序號（套用到所有帳號）</label>
-  <input id="code" type="text" placeholder="輸入本次要兌換的序號" autocomplete="off">
+  <label>序號清單（可多個，套用到所有帳號）</label>
+  <textarea id="codes" rows="4" placeholder="每行一個序號，也可以用逗號分隔&#10;例如：&#10;WAQ28R&#10;XXXXXX" autocomplete="off"></textarea>
+  <div class="hint" id="codeCount">已輸入 0 個序號</div>
+
   <button class="start" id="start">▶ 開始兌換全部帳號</button>
   <button class="stop" id="stop">■ 停止批次</button>
   <button id="reload" style="width:100%;margin-top:6px;">重新載入兌換頁</button>
 
-  <div class="status" id="status">準備就緒。填序號 → 按開始，會依序兌換所有帳號。</div>
+  <div class="status" id="status">準備就緒。輸入序號（可多個）→ 按開始，會依序兌換。</div>
   <div class="summary" id="summary"></div>
 
   <div class="tip">
     <span class="step">使用步驟</span><br>
     1. 上方管理帳號：名稱不存在按儲存＝新增，存在＝修改。<br>
-    2. 輸入本次序號 → 按「開始兌換全部帳號」。<br>
-    3. 程式依序填入每個帳號的帳密與序號。<br>
-    4. 每個帳號你都要在右側點一次「我不是機器人」。<br>
-    5. 驗證通過自動送出，接著自動換下一個帳號。<br>
+    2. 輸入一或多個序號（每行一個，也可用逗號分隔；重複會自動去掉）→ 按「▶ 開始兌換全部帳號」。<br>
+    3. 每個帳號都會依序兌換清單中的全部序號（帳號 × 序號，每個帳號從第一個序號換到最後一個，再換下一個帳號）。<br>
+    4. 程式依序填入每個任務的帳密與序號。<br>
+    5. 每個任務你都要在右側點一次「我不是機器人」。<br>
+    6. 驗證通過自動送出，接著自動換下一個。<br>
     <br>
     帳密只存本機，不會上傳。驗證由你本人點。
   </div>
@@ -78,6 +83,19 @@ const $ = id => document.getElementById(id);
 function msg(t){ $('msg').textContent=t; setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent='';},2500); }
 function find(n){ return data.list.find(x=>x.name===n); }
 function status(t, cls){ const s=$('status'); s.textContent=t; s.className='status'+(cls?' '+cls:''); }
+// 與 logic.js 的 parseCodes 相同規則：以空白/換行/逗號/頓號/分號分隔，去重（不分大小寫）
+function parseCodes(text){
+  const out=[], seen=new Set();
+  String(text||'').split(/[\s,，、;；]+/).forEach(p=>{
+    const c=p.trim(); if(!c) return;
+    const k=c.toUpperCase(); if(seen.has(k)) return; seen.add(k); out.push(c);
+  });
+  return out;
+}
+function updateCodeCount(){
+  const n=parseCodes($('codes').value).length;
+  $('codeCount').textContent='已輸入 '+n+' 個序號';
+}
 
 async function init(){
   data = await window.trApi.getAccounts();
@@ -130,33 +148,39 @@ $('del').addEventListener('click', async ()=>{
 });
 $('fill').addEventListener('click', fill);
 
-// 批量兑换
+// 批量兑换（支援多序號）
+$('codes').addEventListener('input', updateCodeCount);
 $('start').addEventListener('click', async ()=>{
   if(!data.list.length){ status('請先新增至少一個帳號','err'); return; }
-  const code=($('code').value||'').trim();
-  if(!code){ status('請輸入本次序號','err'); return; }
+  const codes=parseCodes($('codes').value);
+  if(!codes.length){ status('請輸入至少一個序號','err'); return; }
   $('summary').style.display='none'; $('summary').innerHTML='';
-  status('準備批量兌換 '+data.list.length+' 個帳號…','wait');
-  const ok=await window.trApi.startBatch(data.list, code);
-  if(!ok) status('啟動批次失敗','err');
+  status('正在建立兌換任務…','wait');
+  const res=await window.trApi.startBatch(data.list, codes);
+  if(!res||!res.ok){ status('啟動批次失敗','err'); return; }
+  status('準備批量兌換：'+res.accounts+' 個帳號 × '+res.codes+' 個序號，共 '+res.total+' 次…','wait');
 });
 $('stop').addEventListener('click', async ()=>{ await window.trApi.stopBatch(); status('已停止批次','err'); });
 $('reload').addEventListener('click', async ()=>{ await window.trApi.reloadSite(); status('已重新載入兌換頁',''); });
 
 // 主进程事件
 window.trApi.onBatchProgress(v=>{
-  status('兌換中 '+v.index+'/'+v.total+'：'+v.name+' → 請在右側點人機驗證','wait');
+  status('兌換中 '+v.index+'/'+v.total+'：'+v.name+'（序號 '+v.code+'）→ 請在右側點人機驗證','wait');
 });
 window.trApi.onBatchDone(results=>{
-  let html='<b>兌換完成彙總：</b><br>';
-  results.forEach((r,i)=>{ html+=(i+1)+'. '+r.name+'：'+r.result+'<br>'; });
-  $('summary').innerHTML=html;
-  $('summary').style.display='block';
-  status('全部 '+results.length+' 個帳號已處理完畢','ok');
+  const box=$('summary'); box.innerHTML='';
+  const title=document.createElement('b'); title.textContent='兌換完成彙總：'; box.appendChild(title); box.appendChild(document.createElement('br'));
+  results.forEach((r,i)=>{
+    box.appendChild(document.createTextNode((i+1)+'. '+r.name+' / '+r.code+'：'+r.result));
+    box.appendChild(document.createElement('br'));
+  });
+  box.style.display='block';
+  status('全部 '+results.length+' 次兌換已處理完畢','ok');
 });
 window.trApi.onStatus(v=>{ if(v==='fillfail') status('寫入失敗, 請按「重新載入兌換頁」後再試','err'); });
 window.trApi.onResult(txt=>{ status('兌換結果: '+txt,'ok'); });
 
+updateCodeCount();
 init();
 </script>
 </body>

@@ -2,6 +2,7 @@
 const { app, BrowserWindow, ipcMain, BrowserView } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { parseCodes, buildTasks } = require('./logic.js');
 
 const SITE = 'https://trevent.funtown.com.hk/serial/app/serial_code.php';
 const DATA_FILE = path.join(app.getPath('userData'), 'tr_accounts.json');
@@ -9,7 +10,8 @@ const DATA_FILE = path.join(app.getPath('userData'), 'tr_accounts.json');
 let mainWindow = null;
 let siteView = null;
 let pendingRedeem = null;
-let batch = null;        // { list:[{name,acc,pwd}], code, index, results:[] }
+let batch = null;        // { tasks:[{name,acc,pwd,code}], index, results:[{name,code,result}] }
+let batchJustFinished = false; // 批次剛結束時忽略兌換頁自動跳轉產生的單筆結果事件
 
 function loadAccounts() {
   try {
@@ -63,20 +65,21 @@ function injectAndMonitor(acc, pwd, code) {
   return siteView.webContents.executeJavaScript(js).catch(() => false);
 }
 
-// 批次: 推進到下一個帳號(或結束)
+// 批次: 推進到下一個任務(或結束)；每個任務 = 一個帳號 + 一個序號
 async function batchAdvance() {
   if (!batch) return;
-  if (batch.index >= batch.list.length) {
+  if (batch.index >= batch.tasks.length) {
     const results = batch.results.slice();
     batch = null;
+    batchJustFinished = true;
     send('batch-done', results);
     return;
   }
-  const item = batch.list[batch.index];
-  send('batch-progress', { index: batch.index + 1, total: batch.list.length, name: item.name });
+  const task = batch.tasks[batch.index];
+  send('batch-progress', { index: batch.index + 1, total: batch.tasks.length, name: task.name, code: task.code });
   const url = siteView.webContents.getURL();
   if (url.indexOf('serial_code.php') >= 0) {
-    const ok = await injectAndMonitor(item.acc, item.pwd, batch.code);
+    const ok = await injectAndMonitor(task.acc, task.pwd, task.code);
     if (!ok) send('redeem-status', 'fillfail');
   } else {
     siteView.webContents.loadURL(SITE); // did-finish-load 會再注入
@@ -112,10 +115,11 @@ function createWindow() {
       try { txt = await siteView.webContents.executeJavaScript('document.body.innerText'); } catch (e) {}
       const clean = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 240) || '(無結果文字)';
       if (batch) {
-        batch.results.push({ name: batch.list[batch.index].name, result: clean });
+        const task = batch.tasks[batch.index];
+        batch.results.push({ name: task.name, code: task.code, result: clean });
         batch.index++;
-        siteView.webContents.loadURL(SITE); // 下一個帳號
-      } else {
+        siteView.webContents.loadURL(SITE); // 下一個任務
+      } else if (!batchJustFinished) {
         send('redeem-result', clean);
       }
     }
@@ -153,6 +157,7 @@ ipcMain.handle('fill-form', async (e, acc, pwd) => {
 // 單帳號(old, 保留相容)
 ipcMain.handle('start-redeem', async (e, acc, pwd, code) => {
   if (!siteView) return false;
+  batchJustFinished = false;
   const url = siteView.webContents.getURL();
   if (url.indexOf('serial_code.php') >= 0) return await injectAndMonitor(acc, pwd, code);
   pendingRedeem = { acc, pwd, code };
@@ -160,20 +165,31 @@ ipcMain.handle('start-redeem', async (e, acc, pwd, code) => {
   return true;
 });
 
-// 批次兌換: 所有帳號都用這個序號
-ipcMain.handle('start-batch', async (e, list, code) => {
-  if (!siteView || !Array.isArray(list) || !list.length) return false;
-  batch = { list: list.slice(), code: String(code || ''), index: 0, results: [] };
+// 批次兌換: 支援多序號，每個帳號都兌換全部序號（帳號 × 序號）
+//   list = 帳號清單; codes = 序號文字(一行或多行) 或陣列
+ipcMain.handle('start-batch', async (e, list, codes) => {
+  if (!siteView || !Array.isArray(list) || !list.length) return { ok: false, error: 'no-accounts' };
+  const codeList = parseCodes(codes);
+  if (!codeList.length) return { ok: false, error: 'no-codes' };
+  const tasks = buildTasks(list, codeList);
+  if (!tasks.length) return { ok: false, error: 'no-tasks' };
+  batch = { tasks, index: 0, results: [] };
+  batchJustFinished = false;
   const url = siteView.webContents.getURL();
   if (url.indexOf('serial_code.php') >= 0) await batchAdvance();
   else siteView.webContents.loadURL(SITE);
-  return true;
+  return {
+    ok: true,
+    accounts: new Set(tasks.map(t => t.name)).size,
+    codes: codeList.length,
+    total: tasks.length,
+  };
 });
 
-ipcMain.handle('stop-batch', () => { batch = null; pendingRedeem = null; return true; });
+ipcMain.handle('stop-batch', () => { batch = null; pendingRedeem = null; batchJustFinished = true; return true; });
 
 ipcMain.handle('reload-site', () => {
-  if (siteView) { batch = null; pendingRedeem = null; siteView.webContents.loadURL(SITE); }
+  if (siteView) { batch = null; pendingRedeem = null; batchJustFinished = true; siteView.webContents.loadURL(SITE); }
   return true;
 });
 

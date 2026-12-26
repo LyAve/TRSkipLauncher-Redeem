@@ -1,6 +1,6 @@
 {
   "name": "tr-redeem-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "TR serial redeem desktop with multi-account storage",
   "main": "main.js",
   "scripts": {
@@ -29,6 +29,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "logic.js",
       "renderer.html",
       "icon.ico"
     ]

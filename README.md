@@ -51,9 +51,9 @@ TRSkipLauncher-Redeem/  （2、RedeemPatch 分支）
 
 - **独立窗口**（Electron）：左侧多账号面板，右侧嵌入官方兑换页（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
 - **账号管理**：输入名称＋账号＋密码 → 按「儲存」＝ 新增；同名即修改；下拉可切换、可删除。
-- **自动填入**：在官方页内自动填入账号、密码与本次序号（字段 `account` / `passward` / `code`；`passward` 为官网原文拼写）。
+- **自动填入**：在官方页内自动填入账号、密码与序号（支持多个序号，每行一个；字段 `account` / `passward` / `code`；`passward` 为官网原文拼写）。
 - **验证通过自动提交**：监控 Cloudflare Turnstile 的 `cf-turnstile-response`，验证 token 出现后自动送出表单。
-- **批量兑换**：把一个序号依次套用到所有已存账号，逐账号填表、读回结果并汇总；可随时中止。
+- **批量兑换**：支持一次输入多个序号（每行一个，也可用逗号／顿号／分号分隔，空白与重复自动去掉）；**所有账号都会依次兑换全部序号**（账号 × 序号），逐项填表、读回结果并按「账号 / 序号」汇总；可随时中止。只有 1 个序号时与旧版相同（该序号套用到所有账号）。
 - **数据位置**：账号存 `%APPDATA%\tr-redeem\tr_accounts.json`，与程序目录分开，更新／移动程序不会丢失。
 
 ### 序号兑换流程与注意事项
@@ -62,11 +62,11 @@ TRSkipLauncher-Redeem/  （2、RedeemPatch 分支）
 
 1. 双击 `Launch.bat`（或 `TRRedeem.exe`）开启程序。
 2. 左侧输入名称／账号／密码 → 按「儲存」建好账号（可建多个）。
-3. 右侧载入官方兑换页；在「本次序號」输入序号（例如 `WAQ28R`）。
+3. 右侧载入官方兑换页；在「序號清單」输入一或多个序号（每行一个，也可用逗号等分隔；例如 `WAQ28R`），下方即时显示「已輸入 N 個序號」。
 4. 按「▶ 開始兌換全部帳號」。
 5. 右侧出现 Cloudflare 验证 → **由你本人点「我不是機器人」**。
-6. 验证通过 → 程序自动提交表单 → 读回结果 → 自动换下一个账号。
-7. 完成后下方显示每个账号的结果汇总；中途可按「■ 停止批次」。
+6. 验证通过 → 程序自动提交表单 → 读回结果 → 自动换下一个任务（同一账号的下一个序号，换完再换下一个账号）。
+7. 完成后下方显示每次兑换的结果汇总（账号 / 序号 / 结果）；中途可按「■ 停止批次」。
 
 **注意事项**
 
@@ -170,20 +170,20 @@ runtime\python.exe tr_launch.py set-path <游戏目录>
 
 - **獨立視窗**（Electron）：左側多帳號面板，右側嵌入官方兌換頁（`https://trevent.funtown.com.hk/serial/app/serial_code.php`）。
 - **帳號管理**：輸入名稱＋帳號＋密碼 → 按「儲存」＝ 新增；同名即修改；下拉可切換、可刪除。
-- **自動填入**：在官方頁內自動填入帳號、密碼與本次序號（欄位 `account` / `passward` / `code`；`passward` 為官網原文拼寫）。
+- **自動填入**：在官方頁內自動填入帳號、密碼與序號（支援多個序號，每行一個；欄位 `account` / `passward` / `code`；`passward` 為官網原文拼寫）。
 - **驗證通過自動提交**：監控 Cloudflare Turnstile 的 `cf-turnstile-response`，驗證 token 出現後自動送出表單。
-- **批量兌換**：把一個序號依次套用到所有已存帳號，逐帳號填表、讀回結果並彙總；可隨時中止。
+- **批量兌換**：支援一次輸入多個序號（每行一個，也可用逗號／頓號／分號分隔，空白與重複自動去掉）；**所有帳號都會依次兌換全部序號**（帳號 × 序號），逐項填表、讀回結果並按「帳號 / 序號」彙總；可隨時中止。只有 1 個序號時與舊版相同（該序號套用到所有帳號）。
 - **資料位置**：帳號存 `%APPDATA%\tr-redeem\tr_accounts.json`，與程式目錄分開，更新／移動程式不會遺失。
 
 **兌換流程**
 
 1. 雙擊 `Launch.bat`（或 `TRRedeem.exe`）開啟程式。
 2. 左側輸入名稱／帳號／密碼 → 按「儲存」建好帳號（可建多個）。
-3. 右側載入官方兌換頁；在「本次序號」輸入序號（例如 `WAQ28R`）。
+3. 右側載入官方兌換頁；在「序號清單」輸入一或多個序號（每行一個，也可用逗號等分隔；例如 `WAQ28R`），下方即時顯示「已輸入 N 個序號」。
 4. 按「▶ 開始兌換全部帳號」。
 5. 右側出現 Cloudflare 驗證 → **由你本人點「我不是機器人」**。
-6. 驗證通過 → 程式自動提交表單 → 讀回結果 → 自動換下一個帳號。
-7. 完成後下方顯示每個帳號的結果彙總；中途可按「■ 停止批次」。
+6. 驗證通過 → 程式自動提交表單 → 讀回結果 → 自動換下一個任務（同一帳號的下一個序號，換完再換下一個帳號）。
+7. 完成後下方顯示每次兌換的結果彙總（帳號 / 序號 / 結果）；中途可按「■ 停止批次」。
 
 **注意事項**
 
@@ -303,9 +303,9 @@ TRSkipLauncher-Redeem/  (branch 2、RedeemPatch)
 
 - **Standalone window** (Electron): account panel on the left, embedded official redemption page on the right (`https://trevent.funtown.com.hk/serial/app/serial_code.php`).
 - **Account vault**: enter name + account + password → "儲存" adds a new account (same name overwrites); dropdown to select, delete as needed.
-- **Auto-fill**: injects account, password and the serial code into the page (fields `account` / `passward` / `code`; `passward` is the official site's own spelling).
+- **Auto-fill**: injects account, password and the serial code into the page (multiple codes supported, one per line; fields `account` / `passward` / `code`; `passward` is the official site's own spelling).
 - **Auto-submit after verification**: watches Cloudflare Turnstile's `cf-turnstile-response`; once the human solves it and the token appears, the form is submitted automatically.
-- **Batch**: applies one code to every stored account in turn, reads each result back and shows a summary; can be stopped at any time.
+- **Batch**: accepts one or more serial codes (one per line, or separated by commas/semicolons; blanks and duplicates are removed) and **every stored account redeems every code in turn** (account x code), reading each result back and summarizing by account / code; can be stopped at any time. With a single code the behaviour is identical to the previous version.
 - **Data location**: accounts live in `%APPDATA%\tr-redeem\tr_accounts.json`, separate from the app folder.
 
 ### Serial redemption flow & notes
@@ -314,11 +314,11 @@ TRSkipLauncher-Redeem/  (branch 2、RedeemPatch)
 
 1. Launch with `Launch.bat` (or `TRRedeem.exe`).
 2. Create one or more accounts in the left panel ("儲存").
-3. Enter the serial code under "本次序號".
+3. Enter one or more serial codes under "序號清單" (one per line, or comma-separated); the counter below shows how many codes were recognized.
 4. Click "▶ 開始兌換全部帳號".
 5. When Cloudflare Turnstile appears on the right, **click "I'm not a robot" yourself**.
-6. The app then submits automatically, reads the result and moves to the next account.
-7. Review the per-account summary at the bottom; "■ 停止批次" stops midway.
+6. The app then submits automatically, reads the result and moves to the next task (next code for the same account, then the next account).
+7. Review the summary of every redemption (account / code / result) at the bottom; "■ 停止批次" stops midway.
 
 **Notes**
 
